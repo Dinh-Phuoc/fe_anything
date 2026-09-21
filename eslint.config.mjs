@@ -1,18 +1,92 @@
-import { defineConfig, globalIgnores } from "eslint/config";
-import nextVitals from "eslint-config-next/core-web-vitals";
-import nextTs from "eslint-config-next/typescript";
+import js from '@eslint/js'
+import prettier from 'eslint-plugin-prettier'
+import reactHooks from 'eslint-plugin-react-hooks'
+import { defineConfig, globalIgnores } from 'eslint/config'
+import globals from 'globals'
+import tseslint from 'typescript-eslint'
+import prettierConfig from 'eslint-config-prettier'
+import prettierPlugin from 'eslint-plugin-prettier'
+import unusedImports from 'eslint-plugin-unused-imports'
+import nextCoreWebVitals from 'eslint-config-next/core-web-vitals'
+import nextTypescript from 'eslint-config-next/typescript'
 
-const eslintConfig = defineConfig([
-  ...nextVitals,
-  ...nextTs,
-  // Override default ignores of eslint-config-next.
-  globalIgnores([
-    // Default ignores of eslint-config-next:
-    ".next/**",
-    "out/**",
-    "build/**",
-    "next-env.d.ts",
-  ]),
-]);
+export default defineConfig([
+    globalIgnores(['.eslintrc.js', 'dist']),
 
-export default eslintConfig;
+    {
+        files: ['**/*.{ts,tsx}'],
+        extends: [js.configs.recommended, ...tseslint.configs.recommended],
+        plugins: {
+            '@typescript-eslint': tseslint.plugin,
+            'react-hooks': reactHooks,
+            prettier,
+            'unused-imports': unusedImports,
+            prettier: prettierPlugin,
+        },
+        languageOptions: {
+            parser: tseslint.parser,
+            parserOptions: {
+                project: './tsconfig.json',
+                tsconfigRootDir: import.meta.dirname,
+                sourceType: 'module',
+            },
+            ecmaVersion: 2020,
+            globals: {
+                ...globals.node,
+                ...globals.jest,
+            },
+        },
+        rules: {
+            'prettier/prettier': 'warn',
+            'unused-imports/no-unused-imports': 'warn',
+            'unused-imports/no-unused-vars': [
+                'warn',
+                {
+                    vars: 'all',
+                    varsIgnorePattern: '^_',
+                    args: 'after-used',
+                    argsIgnorePattern: '^_',
+                },
+            ],
+            '@typescript-eslint/interface-name-prefix': 'off',
+            '@typescript-eslint/explicit-function-return-type': 'off',
+            '@typescript-eslint/explicit-module-boundary-types': 'off',
+            '@typescript-eslint/no-explicit-any': 'off',
+            '@typescript-eslint/no-empty-function': 'off',
+            '@typescript-eslint/no-empty-interface': 'off',
+            '@typescript-eslint/no-var-requires': 'off',
+            'react-hooks/exhaustive-deps': 'off',
+            'no-console': 'warn',
+
+            // Best Practices
+            eqeqeq: 'error',
+            'no-return-assign': 'error',
+            'no-useless-concat': 'error',
+
+            // Stylistic Issues
+            'array-bracket-spacing': 'error',
+            'brace-style': ['error', '1tbs', { allowSingleLine: true }],
+            'block-spacing': 'error',
+            'comma-spacing': 'error',
+            'comma-style': 'error',
+            'computed-property-spacing': 'error',
+            'func-call-spacing': 'error',
+            'no-multiple-empty-lines': ['error', { max: 2, maxEOF: 1 }],
+            // "no-tabs": "error",
+            'no-whitespace-before-property': 'error',
+            'nonblock-statement-body-position': 'error',
+            'object-property-newline': ['error', { allowAllPropertiesOnSameLine: true }],
+            'quote-props': ['error', 'as-needed'],
+            'semi-spacing': 'error',
+            'space-in-parens': 'error',
+            'space-infix-ops': 'error',
+            'space-unary-ops': 'error',
+
+            // ES6
+            'arrow-spacing': 'error',
+            'no-duplicate-imports': 'error',
+            'no-var': 'error',
+            'prefer-const': 'error',
+        },
+    },
+])
