@@ -4,4 +4,5 @@ export enum AuthQueryKey {
     LOGOUT = 'logout',
     REFRESH_TOKEN = 'refresh-token',
     CSRF_TOKEN = 'csrf-token',
+    GOOGLE_LOGIN = 'google-login',
 }

@@ -5,8 +5,10 @@ import { authApi } from './auth/authApi'
 import { getCookie } from '../utils'
 
 // Đánh dấu request đã từng retry để tránh lặp vô hạn
+// __requireAuth = true nghĩa là endpoint BẮT BUỘC phải đăng nhập.
 interface RetryableRequestConfig extends InternalAxiosRequestConfig {
     _retry?: boolean
+    __requireAuth?: boolean
 }
 
 const CSRF_COOKIE_NAME = 'XSRF-REQUEST-TOKEN'
@@ -29,10 +31,47 @@ function onRefreshed(success: boolean) {
     refreshSubscribers = []
 }
 
+// Queue chống race condition khi nhiều request cùng 419 (thiếu/không hợp lệ CSRF)
+let isRefetchingCsrf = false
+let csrfSubscribers: Array<(success: boolean) => void> = []
+
+function subscribeCsrfRefetch(cb: (success: boolean) => void) {
+    csrfSubscribers.push(cb)
+}
+
+function onCsrfRefetched(success: boolean) {
+    csrfSubscribers.forEach((cb) => cb(success))
+    csrfSubscribers = []
+}
+
+function getSafeRedirectUrl(value: string | null) {
+    if (!value) return '/'
+
+    if (!value.startsWith('/') || value.startsWith('//')) {
+        return '/'
+    }
+
+    return value
+}
+
 function redirectToLogin() {
     if (window.location.pathname === '/auth') return
     const currentUrl = window.location.pathname + window.location.search
-    window.location.href = `/auth?redirectUrl=${encodeURIComponent(currentUrl)}`
+    const safeRedirectUrl = getSafeRedirectUrl(currentUrl)
+    window.location.href = `/auth?redirectUrl=${encodeURIComponent(safeRedirectUrl)}`
+}
+
+// Nhận diện lỗi liên quan CSRF từ response BE
+function isCsrfError(error: AxiosError): boolean {
+    const status = error.response?.status
+    if (status === 419) return true // Laravel CSRF mismatch
+
+    const message = (error.response?.data as { message?: string; error?: string } | undefined)
+        ?.message
+    const errField = (error.response?.data as { error?: string } | undefined)?.error
+
+    const combined = `${message ?? ''} ${errField ?? ''}`.toLowerCase()
+    return combined.includes('csrf') || combined.includes('xsrf')
 }
 
 client.interceptors.request.use((request) => {
@@ -70,11 +109,60 @@ client.interceptors.response.use(
             return Promise.reject(error)
         }
 
+        // Lỗi CSRF (419 hoặc message chứa "csrf"/"xsrf") -> refetch CSRF token rồi retry
+        if (isCsrfError(error) && originalRequest && !originalRequest._retry) {
+            originalRequest._retry = true
+
+            if (isRefetchingCsrf) {
+                return new Promise((resolve, reject) => {
+                    subscribeCsrfRefetch((success) => {
+                        if (success) {
+                            // Cập nhật header CSRF mới cho request
+                            const newCsrf = getCookie(CSRF_COOKIE_NAME)
+                            if (newCsrf) {
+                                originalRequest.headers[CSRF_COOKIE_NAME] = newCsrf
+                            }
+                            resolve(client(originalRequest))
+                        } else {
+                            reject(error)
+                        }
+                    })
+                })
+            }
+
+            isRefetchingCsrf = true
+            try {
+                // Gọi API csrf-token để BE set cookie mới
+                await authApi.getCsrfToken()
+                isRefetchingCsrf = false
+                onCsrfRefetched(true)
+
+                // Gắn header CSRF mới và retry request gốc
+                const newCsrf = getCookie(CSRF_COOKIE_NAME)
+                if (newCsrf) {
+                    originalRequest.headers[CSRF_COOKIE_NAME] = newCsrf
+                }
+                return client(originalRequest)
+            } catch (csrfError) {
+                isRefetchingCsrf = false
+                onCsrfRefetched(false)
+                return Promise.reject(csrfError)
+            }
+        }
+
         // Token hết hạn -> refresh rồi retry request gốc
         if (statusCode === 401 && originalRequest && !originalRequest._retry) {
-            // Nếu chính request refresh-token bị 401 -> không refresh nữa, logout luôn
+            // Nếu chính request refresh-token bị 401 -> refresh thất bại thật sự
             if (originalRequest.url?.includes('/auth/refresh-token')) {
-                redirectToLogin()
+                // Chỉ redirect khi request refresh được trigger bởi request yêu cầu auth.
+                if (originalRequest.__requireAuth) {
+                    redirectToLogin()
+                }
+                return Promise.reject(error)
+            }
+
+            // Request public bị 401 -> KHÔNG redirect
+            if (!originalRequest.__requireAuth) {
                 return Promise.reject(error)
             }
 
@@ -98,7 +186,6 @@ client.interceptors.response.use(
             try {
                 await authApi.refreshToken()
                 isRefreshing = false
-                console.log('🚀 ~ Hello')
                 onRefreshed(true)
                 return client(originalRequest)
             } catch (refreshError) {

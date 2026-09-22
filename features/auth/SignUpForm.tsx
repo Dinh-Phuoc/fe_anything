@@ -1,6 +1,6 @@
 'use client'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowRight, CheckCircle2, LoaderCircle, Mail } from 'lucide-react'
+import { LoaderCircle, Mail, User } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 
 import { Button } from '@/components/ui/button'
@@ -11,39 +11,37 @@ import { signUpSchema, type SignUpInput } from '@/features/auth/authValidator'
 
 import { FieldError } from './components/FieldError'
 import { PasswordInput } from './components/PasswordInput'
-import { GoogleAuthOption } from './components/GoogleAuthOption'
+import { GoogleAuthButton } from './components/GoogleAuthButton'
 import {
     signUpEmailIcon,
     signUpEmailInput,
     signUpRoot,
-    signUpSuccessMessage,
     signUpSwitchModeTrigger,
 } from './style/signup.style'
 import { Mode } from './AuthScreen'
-import { useRegister } from '@/lib/api/auth/authQuery'
 
-export function SignUpForm({ onChangeModeAction }: { onChangeModeAction: () => void }) {
-    const { mutate: register, isPending } = useRegister()
+interface SignUpFormProps {
+    onChangeModeAction: () => void
+    onRegister: (values: SignUpInput) => void
+    isPending: boolean
+}
+export function SignUpForm({ onChangeModeAction, onRegister, isPending }: SignUpFormProps) {
     const form = useForm<SignUpInput>({
         resolver: zodResolver(signUpSchema),
         defaultValues: { UserName: '', Password: '', confirmPassword: '' },
     })
 
-    const handleSubmit = (values: SignUpInput) => {
-        register(values)
-    }
-
     return (
         <div className={signUpRoot}>
             <form
                 className="mt-6 space-y-4"
-                onSubmit={form.handleSubmit((values) => handleSubmit(values))}
+                onSubmit={form.handleSubmit((values) => onRegister(values))}
                 noValidate
             >
                 <div>
                     <Label htmlFor="signup-UserName">Tên đăng nhập</Label>
                     <div className="relative mt-2">
-                        <Mail className={signUpEmailIcon} />
+                        <User className={signUpEmailIcon} />
                         <Input
                             id="signup-userName"
                             type="UserName"
@@ -116,13 +114,7 @@ export function SignUpForm({ onChangeModeAction }: { onChangeModeAction: () => v
                 >
                     {isPending && <LoaderCircle className="animate-spin" />} Đăng ký
                 </Button>
-                {false ? (
-                    <p role="status" className={signUpSuccessMessage}>
-                        <CheckCircle2 className="size-4" />
-                        'Đăng ký thành công'
-                    </p>
-                ) : null}
-                <GoogleAuthOption mode={Mode.SIGN_UP} />
+                <GoogleAuthButton mode={Mode.SIGN_UP} isProcessing={isPending} />
             </form>
         </div>
     )

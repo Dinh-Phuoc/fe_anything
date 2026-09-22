@@ -24,7 +24,7 @@ export default function Logo({ isMinimal = true, className = '' }: LogoProps) {
                     alt="Rate Anything"
                     width={60}
                     height={60}
-                    className="block md:hidden"
+                    className="h-auto block md:hidden"
                 />
             )}
             {/* Desktop */}
@@ -32,8 +32,8 @@ export default function Logo({ isMinimal = true, className = '' }: LogoProps) {
                 src="/logo.png"
                 alt="Rate Anything"
                 width={250}
-                height={40}
-                className={` md:block ${isMinimal ? 'hidden' : ''}`}
+                height={37}
+                className={`md:block ${isMinimal ? 'hidden' : ''}`}
             />
         </Button>
     )

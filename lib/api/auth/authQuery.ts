@@ -1,7 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { authApi } from './authApi'
-import { RegisterRequest } from './authInterface'
-import { LoginRequest } from './authInterface'
+import { RegisterRequest, LoginRequest, GoogleLoginRequest } from './authInterface'
 import { AuthQueryKey } from './authQueryKey'
 import { ApiErrorResponse, WriteResponse } from '@/interfaces/responseInterfaces'
 
@@ -36,8 +35,15 @@ export const useRefreshToken = () => {
 }
 
 export const useLogout = () => {
-    return useMutation({
+    return useMutation<WriteResponse, ApiErrorResponse>({
         mutationKey: [AuthQueryKey.LOGOUT],
         mutationFn: () => authApi.logout(),
+    })
+}
+
+export const useGoogleLogin = () => {
+    return useMutation<WriteResponse, ApiErrorResponse, GoogleLoginRequest>({
+        mutationKey: [AuthQueryKey.GOOGLE_LOGIN],
+        mutationFn: (payload: GoogleLoginRequest) => authApi.googleLogin(payload),
     })
 }

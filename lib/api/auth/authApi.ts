@@ -1,6 +1,6 @@
 import { WriteResponse } from '@/interfaces/responseInterfaces'
 import { BaseApi } from '../baseApi'
-import { LoginRequest, RegisterRequest } from './authInterface'
+import { GoogleLoginRequest, LoginRequest, RegisterRequest } from './authInterface'
 
 export class AuthApi extends BaseApi {
     constructor() {
@@ -23,8 +23,12 @@ export class AuthApi extends BaseApi {
         return this.post(`/register`, data)
     }
 
-    async logout(): Promise<void> {
+    async logout(): Promise<WriteResponse> {
         return this.post(`/logout`)
+    }
+
+    async googleLogin(data: GoogleLoginRequest): Promise<WriteResponse> {
+        return this.post(`/google`, data)
     }
 }
 

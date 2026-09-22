@@ -1,5 +1,4 @@
 import js from '@eslint/js'
-import prettier from 'eslint-plugin-prettier'
 import reactHooks from 'eslint-plugin-react-hooks'
 import { defineConfig, globalIgnores } from 'eslint/config'
 import globals from 'globals'
@@ -19,7 +18,6 @@ export default defineConfig([
         plugins: {
             '@typescript-eslint': tseslint.plugin,
             'react-hooks': reactHooks,
-            prettier,
             'unused-imports': unusedImports,
             prettier: prettierPlugin,
         },
@@ -48,6 +46,7 @@ export default defineConfig([
                     argsIgnorePattern: '^_',
                 },
             ],
+            '@typescript-eslint/no-unused-vars': 'off',
             '@typescript-eslint/interface-name-prefix': 'off',
             '@typescript-eslint/explicit-function-return-type': 'off',
             '@typescript-eslint/explicit-module-boundary-types': 'off',

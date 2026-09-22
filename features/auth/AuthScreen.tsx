@@ -25,9 +25,14 @@ import {
 
 import 'swiper/css'
 import { useRouter } from 'next/navigation'
-import Image from 'next/image'
 import { Tabs, TabsTrigger, TabsList } from '@/components/ui/tabs'
 import Logo from '@/components/Logo'
+import { useLogin, useRegister } from '@/lib/api/auth/authQuery'
+import { SignInInput, SignUpInput } from './authValidator'
+import { toast } from '@/components/ui/toast'
+import { useQueryClient } from '@tanstack/react-query'
+import { UsersQueryKey } from '@/lib/api/users/usersQueryKey'
+import { useLoginSuccess } from './hooks/useLoginSuccess'
 
 export enum Mode {
     SIGN_IN = 'sign-in',
@@ -50,12 +55,50 @@ export default function AuthScreen() {
     const [mode, setMode] = useState<Mode>(Mode.SIGN_IN)
     const storySwiper = useRef<SwiperInstance | null>(null)
     const formSwiper = useRef<SwiperInstance | null>(null)
+    const { mutate: login, isPending: isLoginPending } = useLogin()
+    const { mutate: register, isPending: isRegisterPending } = useRegister()
+    const onLoginSuccess = useLoginSuccess()
+    const queryClient = useQueryClient()
+
     const router = useRouter()
     const changeMode = (nextMode: Mode) => {
         const index = nextMode === Mode.SIGN_IN ? 0 : 1
         setMode(nextMode)
         storySwiper.current?.slideTo(index)
         formSwiper.current?.slideTo(index)
+    }
+
+    const handleLogin = (values: SignInInput) => {
+        login(values, {
+            onSuccess: (response) => onLoginSuccess(response),
+            onError: (error) => {
+                toast.add({
+                    description: error.response?.data.message,
+                    type: 'error',
+                })
+            },
+        })
+    }
+
+    const handleRegister = (values: SignUpInput) => {
+        register(values, {
+            onSuccess: (response) => {
+                // Sau đăng ký BE có thể set cookie -> invalidate để lấy profile mới (nếu auto-login)
+                queryClient.invalidateQueries({ queryKey: [UsersQueryKey.GET_PROFILE] })
+
+                toast.add({
+                    description: response.message,
+                    type: 'success',
+                })
+                setMode(Mode.SIGN_IN)
+            },
+            onError: (error) => {
+                toast.add({
+                    description: error.response?.data.message,
+                    type: 'error',
+                })
+            },
+        })
     }
 
     return (
@@ -127,7 +170,7 @@ export default function AuthScreen() {
                     </div>
 
                     <div className={authFormsColumn}>
-                        <Tabs defaultValue={Mode.SIGN_IN} className="w-[100%] md:hidden">
+                        <Tabs value={mode} onValueChange={setMode} className="w-[100%] md:hidden">
                             <TabsList className="w-[100%]" style={{ height: 48 }}>
                                 {tabModes.map((item) => (
                                     <TabsTrigger
@@ -143,18 +186,31 @@ export default function AuthScreen() {
                         </Tabs>
 
                         <Swiper
-                            direction="horizontal"
                             speed={650}
                             onSwiper={(swiper) => {
                                 formSwiper.current = swiper
                             }}
+                            onSlideChange={(swiper) => {
+                                const newMode =
+                                    swiper.activeIndex === 0 ? Mode.SIGN_IN : Mode.SIGN_UP
+                                setMode(newMode)
+                                storySwiper.current?.slideTo(swiper.activeIndex) // đồng bộ luôn Swiper bên trái (story panel)
+                            }}
                             className="h-full"
                         >
                             <SwiperSlide>
-                                <SignInForm onChangeModeAction={() => changeMode(Mode.SIGN_UP)} />
+                                <SignInForm
+                                    onChangeModeAction={() => changeMode(Mode.SIGN_UP)}
+                                    onLogin={handleLogin}
+                                    isPending={isLoginPending}
+                                />
                             </SwiperSlide>
                             <SwiperSlide>
-                                <SignUpForm onChangeModeAction={() => changeMode(Mode.SIGN_IN)} />
+                                <SignUpForm
+                                    onChangeModeAction={() => changeMode(Mode.SIGN_IN)}
+                                    onRegister={handleRegister}
+                                    isPending={isRegisterPending}
+                                />
                             </SwiperSlide>
                         </Swiper>
                     </div>

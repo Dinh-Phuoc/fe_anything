@@ -1,9 +1,8 @@
-'use client';
-import { QueryClientProvider } from '@tanstack/react-query';
-import { QueryClient, QueryCache, MutationCache } from '@tanstack/react-query';
-import { toast } from '@/components/ui/toast';
-import { AxiosError } from 'axios';
-import { useState } from 'react';
+'use client'
+import { QueryClient, QueryCache, MutationCache, QueryClientProvider } from '@tanstack/react-query'
+import { toast } from '@/components/ui/toast'
+import { AxiosError } from 'axios'
+import { useState } from 'react'
 
 export function CustomQueryClientProvider({ children }: { children: React.ReactNode }) {
     const [queryClient] = useState(
@@ -29,14 +28,14 @@ export function CustomQueryClientProvider({ children }: { children: React.ReactN
                         // Retry thông minh: không retry lỗi 4xx (401/403/404...) vì retry cũng sẽ fail y hệt
                         retry: (failureCount, error) => {
                             if (error instanceof AxiosError) {
-                                const status = error.response?.status;
+                                const status = error.response?.status
                                 // Không retry lỗi client (400-499) - đã được interceptor axios xử lý riêng
                                 if (status && status >= 400 && status < 500) {
-                                    return false;
+                                    return false
                                 }
                             }
                             // Chỉ retry tối đa 2 lần cho lỗi network/server
-                            return failureCount < 2;
+                            return failureCount < 2
                         },
 
                         // Backoff tăng dần: 1s, 2s, tối đa 10s — tránh spam server khi đang down
@@ -53,17 +52,17 @@ export function CustomQueryClientProvider({ children }: { children: React.ReactN
                 queryCache: new QueryCache({
                     onError: (error) => {
                         if (error instanceof AxiosError) {
-                            const status = error.response?.status;
+                            const status = error.response?.status
                             // Lỗi 401/403/5xx đã được toast ở axios interceptor rồi -> tránh toast trùng lặp
-                            if (status && [401, 403].includes(status)) return;
-                            if (status && status >= 500) return;
+                            if (status && [401, 403].includes(status)) return
+                            if (status && status >= 500) return
 
                             // Các lỗi khác (400, 404, validate...) thì toast ở đây
                             toast.add({
                                 title: 'Không thể tải dữ liệu',
                                 description: error.response?.data?.message ?? 'Đã có lỗi xảy ra.',
                                 priority: 'low',
-                            });
+                            })
                         }
                     },
                 }),
@@ -72,20 +71,20 @@ export function CustomQueryClientProvider({ children }: { children: React.ReactN
                 mutationCache: new MutationCache({
                     onError: (error) => {
                         if (error instanceof AxiosError) {
-                            const status = error.response?.status;
-                            if (status && [401, 403].includes(status)) return;
-                            if (status && status >= 500) return;
+                            const status = error.response?.status
+                            if (status && [401, 403].includes(status)) return
+                            if (status && status >= 500) return
 
                             toast.add({
                                 title: 'Thao tác thất bại',
                                 description: error.response?.data?.message ?? 'Đã có lỗi xảy ra.',
                                 priority: 'low',
-                            });
+                            })
                         }
                     },
                 }),
             }),
-    );
+    )
 
-    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
 }

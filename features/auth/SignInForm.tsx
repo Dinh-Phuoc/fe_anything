@@ -1,6 +1,6 @@
 'use client'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowRight, CheckCircle2, LoaderCircle, Mail, User } from 'lucide-react'
+import { LoaderCircle, User } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 
 import { Button } from '@/components/ui/button'
@@ -12,53 +12,32 @@ import { signInSchema, type SignInInput } from '@/features/auth/authValidator'
 import 'swiper/css'
 import { FieldError } from './components/FieldError'
 import { PasswordInput } from './components/PasswordInput'
-import { GoogleAuthOption } from './components/GoogleAuthOption'
+import { GoogleAuthButton } from './components/GoogleAuthButton'
 import {
     inputWrapper,
-    signInAgreementNotice,
     signInEmailIcon,
     signInEmailInput,
-    signInHeading,
     signInRoot,
-    signInSuccessMessage,
     signInSwitchModeTrigger,
 } from './style/signin.style'
 import { Mode } from './AuthScreen'
-import { useLogin } from '@/lib/api/auth/authQuery'
-import { toast } from '@/components/ui/toast'
-import { useRouter } from 'next/navigation'
 
-export function SignInForm({ onChangeModeAction }: { onChangeModeAction: () => void }) {
-    const { mutate: login, isPending } = useLogin()
-    const router = useRouter()
+interface SignInFormProps {
+    onChangeModeAction: () => void
+    onLogin: (values: SignInInput) => void
+    isPending: boolean
+}
+export function SignInForm({ onChangeModeAction, onLogin, isPending }: SignInFormProps) {
     const form = useForm<SignInInput>({
         resolver: zodResolver(signInSchema),
         defaultValues: { UserName: '', Password: '' },
     })
 
-    const handleSubmit = (values: SignInInput) => {
-        login(values, {
-            onSuccess: (response) => {
-                toast.add({
-                    description: response.message,
-                    type: 'success',
-                })
-                router.push('/')
-            },
-            onError: (error) => {
-                toast.add({
-                    description: error.response?.data.message,
-                    type: 'error',
-                })
-            },
-        })
-    }
-
     return (
         <div className={signInRoot}>
             <form
                 className="mt-8 space-y-4"
-                onSubmit={form.handleSubmit((values) => handleSubmit(values))}
+                onSubmit={form.handleSubmit((values) => onLogin(values))}
                 noValidate
             >
                 <div>
@@ -114,13 +93,7 @@ export function SignInForm({ onChangeModeAction }: { onChangeModeAction: () => v
                 <Button type="submit" size="lg" className="h-12 w-full rounded-md" disabled={false}>
                     {isPending && <LoaderCircle className="animate-spin" />} Đăng nhập
                 </Button>
-                {false ? (
-                    <p role="status" className={signInSuccessMessage}>
-                        <CheckCircle2 className="size-4" />
-                        Đăng nhập thành công
-                    </p>
-                ) : null}
-                <GoogleAuthOption mode={Mode.SIGN_IN} />
+                <GoogleAuthButton mode={Mode.SIGN_IN} isProcessing={isPending} />
             </form>
         </div>
     )
