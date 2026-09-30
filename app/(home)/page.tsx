@@ -1,51 +1,45 @@
 'use client'
-import { useState } from 'react'
-import { currentUser, initialPosts, type ReviewPost } from '@/lib/feed-data'
+
 import { ReviewComposer } from '@/features/home/ReviewComposer'
-import { ReviewPostCard } from '@/features/home/ReviewPostCard'
+import { VirtualPostList } from '@/features/home/VirtualPostList'
+import useClientQuery from '@/hooks/useClientQuery'
+import { useGetPostsInfinite } from '@/lib/api/post/postQuery'
+import { Skeleton } from '@/components/ui/skeleton'
 
 export default function Home() {
-    const [posts, setPosts] = useState<ReviewPost[]>(initialPosts)
+    const { clientQuery } = useClientQuery({
+        pageSize: 5,
+    })
 
-    const toggleLike = (id: string) =>
-        setPosts((prev) =>
-            prev.map((p) =>
-                p.id === id ? { ...p, liked: !p.liked, likes: p.likes + (p.liked ? -1 : 1) } : p,
-            ),
-        )
+    const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
+        useGetPostsInfinite(clientQuery)
 
-    const addComment = (id: string, body: string) =>
-        setPosts((prev) =>
-            prev.map((p) =>
-                p.id === id
-                    ? {
-                          ...p,
-                          comments: [
-                              ...p.comments,
-                              {
-                                  id: `c-${Date.now()}`,
-                                  author: currentUser.name,
-                                  avatar: currentUser.avatar,
-                                  body,
-                              },
-                          ],
-                      }
-                    : p,
-            ),
+    const posts = data?.pages.flatMap((page) => page.data) ?? []
+
+    if (isLoading) {
+        return (
+            <main className="space-y-5">
+                <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-10 w-full" />
+            </main>
         )
+    }
 
     return (
         <main className="space-y-5">
-            <h1 className="sr-only">Bảng tin đánh giá ăn uống, khách sạn và du lịch</h1>
-            <ReviewComposer onPublish={(p) => setPosts((prev) => [p, ...prev])} />
-            {posts.map((p) => (
-                <ReviewPostCard
-                    key={p.id}
-                    post={p}
-                    onToggleLike={toggleLike}
-                    onComment={addComment}
+            <ReviewComposer />
+
+            {posts.length === 0 ? (
+                <div>Không có bài viết</div>
+            ) : (
+                <VirtualPostList
+                    posts={posts}
+                    hasNextPage={hasNextPage}
+                    isFetchingNextPage={isFetchingNextPage}
+                    fetchNextPage={fetchNextPage}
                 />
-            ))}
+            )}
         </main>
     )
 }

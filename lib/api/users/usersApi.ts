@@ -7,8 +7,10 @@ export class UsersApi extends BaseApi {
         super('/users')
     }
 
-    async getProfile(userId?: string): Promise<ReadResponse<Profile>> {
-        return await this.get(`/profile`, { params: { userId } })
+    async getProfile(
+        params?: Record<string, string | number | boolean> | undefined,
+    ): Promise<ReadResponse<Profile>> {
+        return await this.get(`/profile`, { params })
     }
 }
 

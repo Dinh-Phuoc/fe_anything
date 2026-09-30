@@ -24,6 +24,8 @@ export type ReviewPost = {
     address: string
     likes: number
     liked: boolean
+    unlikes: number
+    unliked: boolean
     comments: Comment[]
 }
 
@@ -41,6 +43,8 @@ export const initialPosts: ReviewPost[] = [
         address: '42 Nguyễn Huệ, Quận 1, TP.HCM',
         likes: 128,
         liked: false,
+        unlikes: 13,
+        unliked: true,
         comments: [
             {
                 id: 'c1',
@@ -63,6 +67,8 @@ export const initialPosts: ReviewPost[] = [
         address: '24 Trần Phú, Hội An, Quảng Nam',
         likes: 204,
         liked: false,
+        unlikes: 13,
+        unliked: false,
         comments: [],
     },
 ]

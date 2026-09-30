@@ -1,14 +1,14 @@
 import { toast } from '@/components/ui/toast'
 import { config } from '@/configurations/config'
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios'
-import { authApi } from './auth/authApi'
 import { getCookie } from '../utils'
 
 // Đánh dấu request đã từng retry để tránh lặp vô hạn
 // __requireAuth = true nghĩa là endpoint BẮT BUỘC phải đăng nhập.
 interface RetryableRequestConfig extends InternalAxiosRequestConfig {
-    _retry?: boolean
+    _csrfRetry?: boolean
     __requireAuth?: boolean
+    _authRetry?: boolean
 }
 
 const CSRF_COOKIE_NAME = 'XSRF-REQUEST-TOKEN'
@@ -110,66 +110,65 @@ client.interceptors.response.use(
         }
 
         // Lỗi CSRF (419 hoặc message chứa "csrf"/"xsrf") -> refetch CSRF token rồi retry
-        if (isCsrfError(error) && originalRequest && !originalRequest._retry) {
-            originalRequest._retry = true
+        if (isCsrfError(error) && originalRequest && !originalRequest._csrfRetry) {
+            originalRequest._csrfRetry = true
 
             if (isRefetchingCsrf) {
                 return new Promise((resolve, reject) => {
                     subscribeCsrfRefetch((success) => {
-                        if (success) {
-                            // Cập nhật header CSRF mới cho request
-                            const newCsrf = getCookie(CSRF_COOKIE_NAME)
-                            if (newCsrf) {
-                                originalRequest.headers[CSRF_COOKIE_NAME] = newCsrf
-                            }
-                            resolve(client(originalRequest))
-                        } else {
+                        if (!success) {
                             reject(error)
+                            return
                         }
+
+                        const csrfToken = getCookie(CSRF_COOKIE_NAME)
+
+                        if (csrfToken) {
+                            originalRequest.headers[CSRF_COOKIE_NAME] = csrfToken
+                        }
+
+                        resolve(client(originalRequest))
                     })
                 })
             }
 
             isRefetchingCsrf = true
+
             try {
-                // Gọi API csrf-token để BE set cookie mới
+                const { authApi } = await import('./auth/authApi')
+
                 await authApi.getCsrfToken()
+
                 isRefetchingCsrf = false
                 onCsrfRefetched(true)
 
-                // Gắn header CSRF mới và retry request gốc
-                const newCsrf = getCookie(CSRF_COOKIE_NAME)
-                if (newCsrf) {
-                    originalRequest.headers[CSRF_COOKIE_NAME] = newCsrf
+                const csrfToken = getCookie(CSRF_COOKIE_NAME)
+
+                if (csrfToken) {
+                    originalRequest.headers[CSRF_COOKIE_NAME] = csrfToken
                 }
+
                 return client(originalRequest)
             } catch (csrfError) {
                 isRefetchingCsrf = false
                 onCsrfRefetched(false)
+
                 return Promise.reject(csrfError)
             }
         }
-
         // Token hết hạn -> refresh rồi retry request gốc
-        if (statusCode === 401 && originalRequest && !originalRequest._retry) {
-            // Nếu chính request refresh-token bị 401 -> refresh thất bại thật sự
+        if (statusCode === 401 && originalRequest && !originalRequest._authRetry) {
+            originalRequest._authRetry = true
+
             if (originalRequest.url?.includes('/auth/refresh-token')) {
-                // Chỉ redirect khi request refresh được trigger bởi request yêu cầu auth.
                 if (originalRequest.__requireAuth) {
                     redirectToLogin()
                 }
+
                 return Promise.reject(error)
             }
-
-            // Request public bị 401 -> KHÔNG redirect
-            if (!originalRequest.__requireAuth) {
-                return Promise.reject(error)
-            }
-
-            originalRequest._retry = true
 
             if (isRefreshing) {
-                // Đợi lần refresh đang chạy hoàn tất rồi mới retry
                 return new Promise((resolve, reject) => {
                     subscribeTokenRefresh((success) => {
                         if (success) {
@@ -184,14 +183,29 @@ client.interceptors.response.use(
             isRefreshing = true
 
             try {
+                const { authApi } = await import('./auth/authApi')
+
                 await authApi.refreshToken()
+                await authApi.getCsrfToken()
+
                 isRefreshing = false
                 onRefreshed(true)
+
+                const csrfToken = getCookie(CSRF_COOKIE_NAME)
+
+                if (csrfToken) {
+                    originalRequest.headers[CSRF_COOKIE_NAME] = csrfToken
+                }
+
                 return client(originalRequest)
             } catch (refreshError) {
                 isRefreshing = false
                 onRefreshed(false)
-                redirectToLogin()
+
+                if (originalRequest.__requireAuth) {
+                    redirectToLogin()
+                }
+
                 return Promise.reject(refreshError)
             }
         }

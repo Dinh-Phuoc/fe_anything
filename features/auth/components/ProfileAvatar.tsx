@@ -1,49 +1,48 @@
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { useGetProfile } from '@/lib/api/users/usersQuery'
-import { Profile } from '@/stores/useProfileStore'
-import { ButtonProps } from '@base-ui/react/button'
-import { useEffect, useState } from 'react'
-import { Skeleton } from '@/components/ui/skeleton'
+import { ComponentProps } from 'react'
+import { cn } from 'cn'
 
-interface ProfileAvatarProps extends ButtonProps {
-    userId: string
+interface ProfileAvatarProps extends ComponentProps<typeof Button> {
+    avatarUrl: string
+    fullName: string
     onlyAvatar?: boolean
+    rootClassName?: string
+    avatarClassName?: string
     extra?: React.ReactNode
+    afterName?: React.ReactNode
+    extraClassName?: string
 }
 
 export default function ProfileAvatar({
-    userId,
+    fullName,
+    avatarUrl,
     onlyAvatar = false,
     extra,
-    ...props
+    afterName,
+    rootClassName,
+    avatarClassName,
+    extraClassName,
 }: ProfileAvatarProps) {
-    const [profile, setProfile] = useState<Profile | null>(null)
-    const { data: profileData, isLoading: isLoadingProfile } = useGetProfile({
-        userId,
-    })
-
-    useEffect(() => {
-        if (profileData?.data) setProfile(profileData.data)
-    }, [profileData])
-
     return (
-        <div className="flex gap-2">
-            <Button variant="ghost" className="rounded-full w-10 h-10" size="lg" {...props}>
-                <Avatar className="h-10 w-10">
-                    <AvatarImage src={profile?.avatarUrl} alt={profile?.fullName} />
-                    <AvatarFallback>{profile?.fullName.charAt(0)}</AvatarFallback>
-                </Avatar>
-            </Button>
+        <div className={cn('flex gap-2 items-center', rootClassName)}>
+            <Avatar className={cn('h-10 w-10 rounded-full shrink-0', avatarClassName)}>
+                <AvatarImage src={avatarUrl} alt={fullName} />
+                <AvatarFallback>{fullName?.charAt(0)}</AvatarFallback>
+            </Avatar>
             {!onlyAvatar && (
-                <div className="flex flex-col items-start justify-center">
-                    <p className="text-sm font-semibold text-black truncate max-w-[200px]">
-                        {isLoadingProfile ? (
-                            <Skeleton className="h-[20px] w-[150px]" />
-                        ) : (
-                            profile?.fullName
-                        )}
-                    </p>
+                <div className={cn('flex flex-col items-start justify-center', extraClassName)}>
+                    <div className="flex items-baseline gap-2">
+                        <p
+                            className={cn(
+                                'text-sm font-semibold text-black truncate max-w-[200px]',
+                            )}
+                        >
+                            {fullName}
+                        </p>
+                        {afterName}
+                    </div>
+
                     {extra}
                 </div>
             )}

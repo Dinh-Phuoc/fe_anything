@@ -1,13 +1,19 @@
+'use client'
 import { currentUser, trending } from '@/lib/feed-data'
+import { useRouter } from 'next/navigation'
 
 const links = [
-    { icon: '◎', label: 'Bài đánh giá của tôi', tone: 'text-brand' },
-    { icon: '♥', label: 'Địa điểm đã lưu', tone: 'text-teal' },
-    { icon: '✦', label: 'Đang theo dõi', tone: 'text-brand' },
-    { icon: '☰', label: 'Danh sách đã lưu', tone: 'text-subtle' },
+    { icon: '◎', label: 'Bài đánh giá của tôi', link: '/my-posts', tone: 'text-brand' },
+    { icon: '♥', label: 'Địa điểm đã lưu', link: '/saved-places', tone: 'text-teal' },
+    { icon: '✦', label: 'Đang theo dõi', link: '/following', tone: 'text-brand' },
+    { icon: '☰', label: 'Danh sách đã lưu', link: '/saved-lists', tone: 'text-subtle' },
 ]
 
 export function LeftRail() {
+    const router = useRouter()
+    const handleClick = (link: string) => {
+        router.push(link)
+    }
     return (
         <aside className="hidden lg:block">
             <div className="sticky top-24 space-y-1">
@@ -25,11 +31,12 @@ export function LeftRail() {
                         <p className="text-subtle text-xs">{currentUser.role}</p>
                     </div>
                 </div>
-                <div className="bg-sand my-2 h-px" />
+                <div className="my-2 h-px" />
                 {links.map((l) => (
                     <button
                         key={l.label}
-                        className="hover:bg-sand flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium"
+                        className="hover:bg-black/5 flex w-full items-center gap-3 rounded-md px-3 py-2.5 cursor-pointer text-sm font-medium"
+                        onClick={() => handleClick(l.link)}
                     >
                         <span className={l.tone}>{l.icon}</span> {l.label}
                     </button>

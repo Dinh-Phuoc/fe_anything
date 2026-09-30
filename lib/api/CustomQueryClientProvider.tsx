@@ -54,7 +54,7 @@ export function CustomQueryClientProvider({ children }: { children: React.ReactN
                         if (error instanceof AxiosError) {
                             const status = error.response?.status
                             // Lỗi 401/403/5xx đã được toast ở axios interceptor rồi -> tránh toast trùng lặp
-                            if (status && [401, 403].includes(status)) return
+                            if (status && [401, 403, 419].includes(status)) return
                             if (status && status >= 500) return
 
                             // Các lỗi khác (400, 404, validate...) thì toast ở đây
@@ -72,7 +72,7 @@ export function CustomQueryClientProvider({ children }: { children: React.ReactN
                     onError: (error) => {
                         if (error instanceof AxiosError) {
                             const status = error.response?.status
-                            if (status && [401, 403].includes(status)) return
+                            if (status && [401, 403, 419, 400].includes(status)) return
                             if (status && status >= 500) return
 
                             toast.add({

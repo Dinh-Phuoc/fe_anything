@@ -194,7 +194,7 @@ function Toaster({ children, toastManager = toast, ...props }: ToastPrimitive.Pr
         <ToastProvider toastManager={toastManager} {...props}>
             {children}
             <ToastPortal>
-                <ToastViewport>
+                <ToastViewport className="z-150">
                     <ToastList />
                 </ToastViewport>
             </ToastPortal>

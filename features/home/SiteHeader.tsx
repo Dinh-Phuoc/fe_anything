@@ -16,52 +16,44 @@ import {
 } from '@/components/ui/dropdown-menu'
 import ProfileAvatar from '../auth/components/ProfileAvatar'
 import { toast } from '@/components/ui/toast'
-import { Fragment, useEffect, useState } from 'react'
-import { AxiosError } from 'axios'
-import { useGetProfile } from '@/lib/api/users/usersQuery'
+import { Fragment, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { UsersQueryKey } from '@/lib/api/users/usersQueryKey'
 import { AuthQueryKey } from '@/lib/api/auth/authQueryKey'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Spinner } from '@/components/ui/spinner'
 import { CircleUserRound, LogOut, MessageCircleQuestionMark } from 'lucide-react'
-
+import { useShallow } from 'zustand/shallow'
+import { CreatePostButton } from '../create-post/CreatePostButton'
+import { BiBell } from 'react-icons/bi'
+import { RoundedButton } from '@/components/RoundedButton'
+import { Tooltip } from '@/components/ui/tooltip'
 export function SiteHeader() {
     const [isLoggingOut, setIsLoggingOut] = useState(false)
     const { mutate: logout } = useLogout()
-    const { data: profileData, error: profileError } = useGetProfile()
-    const profile = useProfileStore((state) => state.profile)
-    const setProfile = useProfileStore((state) => state.setProfile)
+    const { profile, setProfile } = useProfileStore(
+        useShallow((state) => ({
+            profile: state.profile,
+            setProfile: state.setProfile,
+        })),
+    )
     const queryClient = useQueryClient()
     const router = useRouter()
-
-    useEffect(() => {
-        if (profileData) {
-            setProfile(profileData.data)
-            return
-        }
-
-        // Request /profile trả 401 -> chưa đăng nhập, đảm bảo store là null
-        if (profileError instanceof AxiosError && profileError.response?.status === 401) {
-            setProfile(null)
-        }
-    }, [profileData, profileError, setProfile])
 
     const handleLogout = () => {
         setIsLoggingOut(true)
         logout(undefined, {
             onSuccess: () => {
-                // Bước 1: Clear profile NGAY trong store để UI đăng nhập hiển thị lập tức
+                // Clear profile NGAY trong store để UI đăng nhập hiển thị lập tức
                 setProfile(null)
 
-                // Bước 2: Huỷ mọi query profile đang chạy (tránh race ghi đè profile sau logout)
+                // Huỷ mọi query profile đang chạy (tránh race ghi đè profile sau logout)
                 queryClient.cancelQueries({ queryKey: [UsersQueryKey.GET_PROFILE] })
 
-                // Bước 3: Xoá cache profile để chắc chắn không còn data cũ
+                // Xoá cache profile để chắc chắn không còn data cũ
                 queryClient.removeQueries({ queryKey: [UsersQueryKey.GET_PROFILE] })
 
-                // Bước 4: Refetch CSRF token để token cũ được thay bằng token mới từ BE
-                // (sau logout, session cũ hết hạn, cookie CSRF cũ có thể không khớp với session mới)
+                // Refetch CSRF token để token cũ được thay bằng token mới từ BE
                 queryClient.invalidateQueries({ queryKey: [AuthQueryKey.CSRF_TOKEN] })
 
                 setIsLoggingOut(false)
@@ -84,53 +76,74 @@ export function SiteHeader() {
         <Fragment>
             <header className={siteHeaderWrapper}>
                 <Logo />
-                {profile ? (
-                    <DropdownMenu>
-                        <DropdownMenuTrigger
-                            render={<ProfileAvatar onlyAvatar userId={profile.id} />}
-                        />
-                        <DropdownMenuContent className="w-auto max-w-80 text-black">
-                            <DropdownMenuGroup>
-                                <DropdownMenuLabel>
-                                    <ProfileAvatar
-                                        userId={profile.id}
-                                        extra={<p className="text-sm truncate max-w-[100px]"></p>}
-                                    />
-                                </DropdownMenuLabel>
-                            </DropdownMenuGroup>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuGroup>
-                                <DropdownMenuItem className="h-10 cursor-pointer">
-                                    <CircleUserRound />
-                                    Trang cá nhân
-                                </DropdownMenuItem>
-                                <DropdownMenuItem className="h-10 cursor-pointer">
-                                    <MessageCircleQuestionMark />
-                                    Báo lỗi và góp ý
-                                </DropdownMenuItem>
-                            </DropdownMenuGroup>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuGroup>
-                                <Button
-                                    variant="ghost"
-                                    className="w-full h-10 justify-start text-red-500 hover:text-red-500"
-                                    onClick={handleLogout}
-                                >
-                                    <LogOut />
-                                    Đăng xuất
-                                </Button>
-                            </DropdownMenuGroup>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
-                ) : (
-                    <Button
-                        className="cursor-pointer"
-                        size="lg"
-                        onClick={() => router.push('/auth')}
-                    >
-                        Đăng nhập
-                    </Button>
-                )}
+                <div className="flex items-center gap-2">
+                    <Tooltip content={<p>Tạo đánh giá</p>} contentProps={{ side: 'bottom' }}>
+                        {/* div rỗng để truyền asChild cho Tooltip */}
+                        <div>
+                            <CreatePostButton />
+                        </div>
+                    </Tooltip>
+                    <Tooltip content={<p>Thông báo</p>} contentProps={{ side: 'bottom' }}>
+                        <RoundedButton>
+                            <BiBell />
+                        </RoundedButton>
+                    </Tooltip>
+                    {profile ? (
+                        <DropdownMenu>
+                            <DropdownMenuTrigger>
+                                <ProfileAvatar
+                                    avatarUrl={profile.avatarUrl}
+                                    fullName={profile.fullName}
+                                    onlyAvatar
+                                    rootClassName="cursor-pointer"
+                                />
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent className="w-auto max-w-80 text-black">
+                                <DropdownMenuGroup>
+                                    <DropdownMenuLabel>
+                                        <ProfileAvatar
+                                            avatarUrl={profile.avatarUrl}
+                                            fullName={profile.fullName}
+                                            extra={
+                                                <p className="text-sm truncate max-w-[100px]"></p>
+                                            }
+                                        />
+                                    </DropdownMenuLabel>
+                                </DropdownMenuGroup>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuGroup>
+                                    <DropdownMenuItem className="h-10 cursor-pointer">
+                                        <CircleUserRound />
+                                        Trang cá nhân
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem className="h-10 cursor-pointer">
+                                        <MessageCircleQuestionMark />
+                                        Báo lỗi và góp ý
+                                    </DropdownMenuItem>
+                                </DropdownMenuGroup>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuGroup>
+                                    <Button
+                                        variant="ghost"
+                                        className="w-full h-10 justify-start text-red-500 hover:text-red-500"
+                                        onClick={handleLogout}
+                                    >
+                                        <LogOut />
+                                        Đăng xuất
+                                    </Button>
+                                </DropdownMenuGroup>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    ) : (
+                        <Button
+                            className="cursor-pointer"
+                            size="lg"
+                            onClick={() => router.push('/auth')}
+                        >
+                            Đăng nhập
+                        </Button>
+                    )}
+                </div>
             </header>
 
             <Dialog open={isLoggingOut}>
