@@ -50,7 +50,7 @@ export type UseMutationOpts<TRequest = unknown> = Omit<
     'mutationKey' | 'mutationFn'
 >
 
-export type UseQueryOpts<TResponse = ReadResponse<unknown>> = Omit<
-    UseQueryOptions<TResponse, ApiErrorResponse>,
+export type UseQueryOpts<T> = Omit<
+    UseQueryOptions<ReadResponse<T>, ApiErrorResponse>,
     'queryKey' | 'queryFn'
 >

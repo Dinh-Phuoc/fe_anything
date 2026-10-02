@@ -30,7 +30,7 @@ interface SignInFormProps {
 export function SignInForm({ onChangeModeAction, onLogin, isPending }: SignInFormProps) {
     const form = useForm<SignInInput>({
         resolver: zodResolver(signInSchema),
-        defaultValues: { UserName: '', Password: '' },
+        defaultValues: { Email: '', Password: '' },
     })
 
     return (
@@ -46,15 +46,15 @@ export function SignInForm({ onChangeModeAction, onLogin, isPending }: SignInFor
                         <User className={signInEmailIcon} />
                         <Input
                             id="signin-email"
-                            type="UserName"
-                            autoComplete="UserName"
+                            type="Email"
+                            autoComplete="Email"
                             placeholder="you@gmai.com, abc2002"
-                            aria-invalid={Boolean(form.formState.errors.UserName)}
+                            aria-invalid={Boolean(form.formState.errors.Email)}
                             className={signInEmailInput}
-                            {...form.register('UserName')}
+                            {...form.register('Email')}
                         />
                     </div>
-                    <FieldError message={form.formState.errors.UserName?.message} />
+                    <FieldError message={form.formState.errors.Email?.message} />
                 </div>
                 <div>
                     <Label htmlFor="signin-password">Mật khẩu</Label>

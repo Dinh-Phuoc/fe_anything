@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 interface ExpandableTextProps {
     text: string
     lines?: number
+    expandAll?: boolean
     className?: string
     hintClassName?: string
 }
@@ -11,12 +12,13 @@ interface ExpandableTextProps {
 export const ExpandableText: React.FC<ExpandableTextProps> = ({
     text,
     lines = 3,
+    expandAll = false,
     className,
     hintClassName,
 }) => {
     const contentRef = useRef<HTMLDivElement>(null)
 
-    const [expanded, setExpanded] = useState(false)
+    const [expanded, setExpanded] = useState(expandAll)
     const [defaultHeight, setDefaultHeight] = useState(0)
     const [maxHeight, setMaxHeight] = useState(0)
     const [canExpand, setCanExpand] = useState(false)
@@ -59,23 +61,32 @@ export const ExpandableText: React.FC<ExpandableTextProps> = ({
         }
     }, [measure, text])
 
+    // expandAll luôn ưu tiên trạng thái expanded
+    useEffect(() => {
+        if (expandAll) {
+            setExpanded(true)
+        }
+    }, [expandAll])
+
     const handleToggle = () => {
-        if (!canExpand) return
+        if (expandAll || !canExpand) return
 
         setExpanded((prev) => !prev)
     }
+
+    const isExpanded = expandAll || expanded
 
     return (
         <div
             className={cn(
                 'relative overflow-hidden transition-[height] duration-300 ease-in-out',
-                canExpand && 'cursor-pointer',
+                canExpand && !expandAll && 'cursor-pointer',
                 className,
             )}
             style={{
-                height: expanded ? maxHeight : defaultHeight,
+                height: expandAll ? 'auto' : isExpanded ? maxHeight : defaultHeight,
             }}
-            onClick={handleToggle}
+            onClick={expandAll ? undefined : handleToggle}
         >
             {/* Full content */}
             <div ref={contentRef} className="leading-6">
@@ -83,7 +94,7 @@ export const ExpandableText: React.FC<ExpandableTextProps> = ({
             </div>
 
             {/* Collapsed hint */}
-            {canExpand && !expanded && (
+            {canExpand && !isExpanded && !expandAll && (
                 <span
                     className={cn(
                         `
@@ -110,7 +121,7 @@ export const ExpandableText: React.FC<ExpandableTextProps> = ({
             )}
 
             {/* Expanded hint */}
-            {canExpand && expanded && (
+            {canExpand && isExpanded && !expandAll && (
                 <div className="mt-1 text-center">
                     <span className={cn('text-sm font-medium text-primary', 'hover:underline')}>
                         Thu gọn

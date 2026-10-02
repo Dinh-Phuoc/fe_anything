@@ -1,9 +1,9 @@
 import { suggestions } from '@/lib/feed-data'
 
-export function RightRail() {
+export function SuggestionsRail() {
     return (
         <aside className="hidden lg:block">
-            <div className="sticky top-24 space-y-4">
+            <div className="space-y-4">
                 <div className="border-sand rounded-2xl border bg-card p-4">
                     <div className="mb-3 flex items-center justify-between">
                         <p className="font-display font-semibold">Gợi ý cho bạn</p>
@@ -30,11 +30,6 @@ export function RightRail() {
                             </div>
                         ))}
                     </div>
-                </div>
-                <div className="bg-sand/60 rounded-2xl p-4">
-                    <p className="text-subtle text-xs leading-relaxed">
-                        © 2026 Atlas — dành cho những người yêu thích ăn ngon, ở đẹp và đi xa.
-                    </p>
                 </div>
             </div>
         </aside>

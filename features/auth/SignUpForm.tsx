@@ -39,14 +39,14 @@ export function SignUpForm({ onChangeModeAction, onRegister, isPending }: SignUp
                 noValidate
             >
                 <div>
-                    <Label htmlFor="signup-UserName">Tên đăng nhập</Label>
+                    <Label htmlFor="signup-UserName">Tên người dùng</Label>
                     <div className="relative mt-2">
                         <User className={signUpEmailIcon} />
                         <Input
                             id="signup-userName"
                             type="UserName"
                             autoComplete="UserName"
-                            placeholder="hellokitty"
+                            placeholder="rate_anything.admin"
                             aria-invalid={Boolean(form.formState.errors.UserName)}
                             className={signUpEmailInput}
                             {...form.register('UserName')}

@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button'
-import { LinkInterface, PostLinkType } from './postInterface'
+import { LinkInterface, PostLinkType } from '../postInterface'
 import { FaLink } from 'react-icons/fa'
 
 interface LinkPreviewProps {

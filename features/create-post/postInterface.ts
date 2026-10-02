@@ -22,11 +22,12 @@ export enum ReactionType {
 
 export interface PostAuthor {
     id: string
-    fullName: string
+    userName: string
     avatarUrl: string
 }
 
 export interface LinkInterface {
+    id?: string
     url: string
     type: PostLinkType
 }

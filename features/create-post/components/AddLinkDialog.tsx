@@ -21,7 +21,7 @@ import {
 import { toast } from '@/components/ui/toast'
 import { cn } from '@/lib/utils'
 
-import { LinkInterface, PostLinkType } from './postInterface'
+import { LinkInterface, PostLinkType } from '../postInterface'
 
 const POST_LINK_TYPE_LABELS: Record<PostLinkType, string> = {
     [PostLinkType.GoogleMaps]: 'Google Maps',

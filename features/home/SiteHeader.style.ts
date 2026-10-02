@@ -11,5 +11,5 @@ export const siteHeaderWrapper = cn(
     'justify-between',
     'p-3',
     'mx-auto',
-    'container',
+    'max-w-[1500px]',
 )

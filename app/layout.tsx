@@ -27,7 +27,7 @@ export default function RootLayout({
             suppressHydrationWarning
             className={cn('antialiased', fontMono.variable, 'font-sans', geist.variable)}
         >
-            <body>
+            <body className="bg-gray-100">
                 <CustomQueryClientProvider>
                     <CsrfTokenProvider>
                         <TourProvider tours={tours}>

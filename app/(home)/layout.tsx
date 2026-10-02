@@ -16,6 +16,16 @@ export const metadata: Metadata = {
     },
 }
 
-export default function HomeLayout({ children }: { children: React.ReactNode }) {
-    return <MainLayout>{children}</MainLayout>
+export default function HomeLayout({
+    children,
+    model,
+}: {
+    children: React.ReactNode
+    model: React.ReactNode
+}) {
+    return (
+        <MainLayout>
+            {children} {model}
+        </MainLayout>
+    )
 }

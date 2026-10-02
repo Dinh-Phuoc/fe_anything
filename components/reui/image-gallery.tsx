@@ -4,12 +4,23 @@ import { useCallback, useEffect, useState } from 'react'
 
 import { cn } from 'cn'
 import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from '@/components/ui/carousel'
+import { RoundedButton } from '../RoundedButton'
+import { FileWithPreview } from '@/hooks/use-file-upload'
+import { IoCloseOutline } from 'react-icons/io5'
 
 interface ImageGalleryProps {
-    images: string[]
+    images: string[] | FileWithPreview[]
+    className?: string
+    onActionOnImage?: (image: FileWithPreview) => void
+    hideCloseButton?: boolean
 }
 
-export function ImageGallery({ images }: ImageGalleryProps) {
+export function ImageGallery({
+    images,
+    className,
+    onActionOnImage,
+    hideCloseButton = true,
+}: ImageGalleryProps) {
     const [mainApi, setMainApi] = useState<CarouselApi>()
     const [thumbApi, setThumbApi] = useState<CarouselApi>()
     const [selectedIndex, setSelectedIndex] = useState(0)
@@ -41,20 +52,40 @@ export function ImageGallery({ images }: ImageGalleryProps) {
     }, [mainApi, onSelect])
 
     return (
-        <div className="flex w-full max-w-2xl items-center justify-center p-4">
+        <div className={cn('flex w-full items-center justify-center p-4', className)}>
             <div className="group relative w-full overflow-hidden rounded-xl">
                 {/* Main Carousel */}
                 <Carousel setApi={setMainApi} className="w-full">
                     <CarouselContent>
                         {images.map((image, index) => (
-                            <CarouselItem key={index}>
+                            <CarouselItem key={index} className="">
                                 <div className="bg-muted relative aspect-video w-full overflow-hidden">
+                                    {!hideCloseButton && (
+                                        <RoundedButton
+                                            className="absolute top-2 right-2 z-30"
+                                            onClick={() => onActionOnImage?.(image)}
+                                            size="icon"
+                                        >
+                                            <IoCloseOutline className="size-5" />
+                                        </RoundedButton>
+                                    )}
+                                    {/* Background */}
                                     <img
-                                        src={image}
+                                        src={typeof image === 'string' ? image : image.preview}
+                                        alt=""
+                                        aria-hidden="true"
+                                        width={1200}
+                                        height={675}
+                                        className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-xl"
+                                    />
+
+                                    {/* Main image */}
+                                    <img
+                                        src={typeof image === 'string' ? image : image.preview}
                                         alt={`Slide ${index + 1}`}
                                         width={1200}
                                         height={675}
-                                        className="h-full w-full object-cover"
+                                        className="relative z-10 h-full w-full object-contain"
                                     />
                                 </div>
                             </CarouselItem>
@@ -89,7 +120,11 @@ export function ImageGallery({ images }: ImageGalleryProps) {
                                             )}
                                         >
                                             <img
-                                                src={image}
+                                                src={
+                                                    typeof image === 'string'
+                                                        ? image
+                                                        : image.preview
+                                                }
                                                 alt={`Thumb ${index + 1}`}
                                                 width={200}
                                                 height={200}

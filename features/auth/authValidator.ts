@@ -4,11 +4,7 @@ const MAX_LENGTH_USERNAME = 255
 const MAX_LENGTH_PASSWORD = 255
 
 export const signInSchema = z.object({
-    UserName: z
-        .string()
-        .trim()
-        .min(6, 'Tên đăng nhập cần ít nhất 6 ký tự')
-        .max(MAX_LENGTH_USERNAME, 'Tên đăng nhập không được vượt quá 255 ký tự'),
+    Email: z.string().trim().email('Email không hợp lệ'),
     Password: z
         .string()
         .min(8, 'Mật khẩu cần ít nhất 8 ký tự')
@@ -17,7 +13,15 @@ export const signInSchema = z.object({
 
 export const signUpSchema = signInSchema
     .extend({
-        Email: z.string().trim().email('Email không hợp lệ'),
+        UserName: z
+            .string()
+            .trim()
+            .min(6, 'Tên người dùng cần ít nhất 6 ký tự')
+            .max(MAX_LENGTH_USERNAME, 'Tên người dùng không được vượt quá 50 ký tự')
+            .regex(
+                /^[a-zA-Z0-9_.@]+$/,
+                'Tên người dùng chỉ được chứa chữ cái, số, dấu gạch dưới (_), dấu chấm (.) và @',
+            ),
     })
     .extend({
         confirmPassword: z.string().min(1, 'Vui lòng xác nhận mật khẩu').max(MAX_LENGTH_PASSWORD),

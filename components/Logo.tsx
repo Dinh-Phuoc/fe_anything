@@ -5,10 +5,11 @@ import Image from 'next/image'
 
 interface LogoProps {
     isMinimal?: boolean
+    onlyMinimal?: boolean
     className?: string
 }
 
-export default function Logo({ isMinimal = true, className = '' }: LogoProps) {
+export default function Logo({ isMinimal = true, onlyMinimal = false, className = '' }: LogoProps) {
     const router = useRouter()
 
     return (
@@ -24,17 +25,19 @@ export default function Logo({ isMinimal = true, className = '' }: LogoProps) {
                     alt="Rate Anything"
                     width={60}
                     height={60}
-                    className="h-auto block md:hidden"
+                    className={`h-auto block ${onlyMinimal ? '' : 'md:hidden'}`}
                 />
             )}
             {/* Desktop */}
-            <Image
-                src="/logo.png"
-                alt="Rate Anything"
-                width={250}
-                height={37}
-                className={`md:block ${isMinimal ? 'hidden' : ''}`}
-            />
+            {!onlyMinimal && (
+                <Image
+                    src="/logo.png"
+                    alt="Rate Anything"
+                    width={250}
+                    height={37}
+                    className={`md:block ${isMinimal ? 'hidden' : ''}`}
+                />
+            )}
         </Button>
     )
 }

@@ -12,7 +12,7 @@ export interface ClientQuery {
     cursor?: string
 }
 
-interface ClientQueryProps extends Partial<ClientQuery> {}
+export interface ClientQueryProps extends Partial<ClientQuery> {}
 
 export const generateQueryParams = (clientQuery: ClientQuery): ClientQuery => {
     const query =

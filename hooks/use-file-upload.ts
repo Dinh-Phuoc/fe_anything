@@ -19,7 +19,7 @@ export type FileMetadata = {
     id: string
 }
 
-export type FileWithPreview = {
+export interface FileWithPreview {
     file: File | FileMetadata
     id: string
     preview?: string

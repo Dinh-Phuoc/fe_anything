@@ -12,3 +12,8 @@ export interface ReactToPostRequest {
     reactionType: ReactionType
     postId: string
 }
+
+export interface BookmarkPostRequest {
+    postId: string
+    isBookmarked: boolean
+}

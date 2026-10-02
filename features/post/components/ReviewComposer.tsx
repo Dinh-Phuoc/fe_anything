@@ -2,10 +2,10 @@
 
 import { Button } from '@/components/ui/button'
 import useProfileStore from '@/stores/useProfileStore'
-import ProfileAvatar from '../auth/components/ProfileAvatar'
+import ProfileAvatar from '../../auth/components/ProfileAvatar'
 import AuthRequired from '@/components/AuthRequired'
 import { useState } from 'react'
-import CreatePostDialog from '../create-post/CreatePostDialog'
+import CreatePostDialog from '../../create-post/CreatePostDialog'
 
 export function ReviewComposer() {
     const profile = useProfileStore((state) => state.profile)
@@ -13,12 +13,12 @@ export function ReviewComposer() {
 
     return (
         <>
-            <section className="sm:border-sand mb-2 sm:rounded-2xl sm:border bg-card p-4">
-                <div className="flex gap-3 items-center">
+            <section className="sm:border-sand mb-2 sm:rounded-2xl sm:border bg-card p-3">
+                <div className="flex gap-3 items-center h-11">
                     {profile && (
                         <ProfileAvatar
                             avatarUrl={profile.avatarUrl}
-                            fullName={profile.fullName}
+                            userName={profile.userName}
                             onlyAvatar
                         />
                     )}
@@ -30,7 +30,6 @@ export function ReviewComposer() {
                                 <Button
                                     variant="ghost"
                                     className="w-full bg-black/2 cursor-pointer h-10"
-                                    size="lg"
                                     style={{ justifyContent: 'flex-start' }}
                                     onClick={handleClick}
                                 >

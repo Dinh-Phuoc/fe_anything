@@ -13,7 +13,7 @@ import { toast } from '@/components/ui/toast'
 
 import { FaLink, FaRegImages } from 'react-icons/fa'
 
-import AddLinkDialog from './AddLinkDialog'
+import AddLinkDialog from './components/AddLinkDialog'
 
 import { Rating } from '@/components/reui/rating'
 import useProfileStore from '@/stores/useProfileStore'
@@ -32,22 +32,38 @@ import { useCreatePost } from '@/lib/api/post/postQuery'
 import { Card, CardContent } from '@/components/ui/card'
 import { Tooltip } from '@/components/ui/tooltip'
 import { Field, FieldGroup } from '@/components/ui/field'
-import { SelectedImagesPreview } from './SelectedImagesPreview'
-import { LinkPreview } from './LinkPreview'
+import { SelectedImagesPreview } from './components/SelectedImagesPreview'
+import { LinkPreview } from './components/LinkPreview'
 import { CreatePostStep } from '@/interfaces/tourContext'
 import { useTour } from '@/components/ui/tour'
 import { CreatePostRequest } from '@/lib/api/post/postInterface'
 import { useUploadMultiple } from '@/lib/api/uploads/uploadQuery'
 import { ApiErrorResponse } from '@/interfaces/responseInterfaces'
+import { Switch } from '@/components/ui/switch'
 
-/* -------------------------------------------------------------------------- */
-/*                                   Schema                                   */
-/* -------------------------------------------------------------------------- */
-
-const createPostSchema = z.object({
-    content: z.string().trim().min(1, 'Vui lòng nhập nội dung.'),
-    rating: z.number().min(1, 'Vui lòng chọn số sao.').max(5, 'Số sao không hợp lệ.'),
-})
+const createPostSchema = z
+    .object({
+        content: z
+            .string()
+            .trim()
+            .min(1, 'Vui lòng nhập nội dung.')
+            .max(MAX_CONTENT_LENGTH, 'Nội dung không được vượt quá 3000 ký tự.'),
+        rating: z
+            .number()
+            .int()
+            .min(1, 'Vui lòng chọn số sao đánh giá.')
+            .max(5, 'Số sao không hợp lệ.')
+            .nullable(),
+        isRateMode: z.boolean(),
+    })
+    .superRefine((data, ctx) => {
+        if (data.isRateMode && data.rating === 0) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message: 'Vui lòng chọn số sao đánh giá.',
+            })
+        }
+    })
 
 type CreatePostForm = z.infer<typeof createPostSchema>
 
@@ -77,6 +93,7 @@ export default function CreatePostDialog({ open, onOpenChange }: CreatePostDialo
     const {
         register,
         control,
+        setValue,
         handleSubmit,
         reset,
         watch,
@@ -86,10 +103,12 @@ export default function CreatePostDialog({ open, onOpenChange }: CreatePostDialo
         defaultValues: {
             content: '',
             rating: 0,
+            isRateMode: true,
         },
     })
 
-    const isSubmitDisabled = watch('content') === '' || watch('rating') === 0
+    const isRateMode = watch('isRateMode')
+    const isSubmitDisabled = watch('content') === '' || (isRateMode && watch('rating') === 0)
 
     // useEffect(() => {
     //     tour.start(TourName.CREATE_POST)
@@ -124,6 +143,10 @@ export default function CreatePostDialog({ open, onOpenChange }: CreatePostDialo
             }
         })
         setSelectedFiles([])
+    }
+
+    const handleClearImage = (image: FileWithPreview) => {
+        setSelectedFiles((prev) => prev.filter((item) => item.id !== image.id))
     }
 
     const handleConfirmLinks = (newLinks: LinkInterface[]) => {
@@ -169,7 +192,7 @@ export default function CreatePostDialog({ open, onOpenChange }: CreatePostDialo
                     const errorResponse = error as ApiErrorResponse
                     toast.add({
                         title:
-                            errorResponse.response.data.success ??
+                            errorResponse.response.data.message ??
                             'Đã xảy ra lỗi. Vui lòng thử lại.',
                         type: 'error',
                     })
@@ -177,7 +200,7 @@ export default function CreatePostDialog({ open, onOpenChange }: CreatePostDialo
         } catch (error: unknown) {
             const errorResponse = error as ApiErrorResponse
             toast.add({
-                title: errorResponse.response.data.success ?? 'Đã xảy ra lỗi. Vui lòng thử lại.',
+                title: errorResponse.response.data.message ?? 'Đã xảy ra lỗi. Vui lòng thử lại.',
                 type: 'error',
             })
         } finally {
@@ -200,8 +223,26 @@ export default function CreatePostDialog({ open, onOpenChange }: CreatePostDialo
                     <DialogContent className="flex flex-col gap-3">
                         {/* Header */}
                         <DialogHeader className="shrink-0 border-b pb-2">
-                            <DialogTitle className="text-center font-semibold">
-                                Tạo bài đánh giá
+                            <DialogTitle className="flex items-center justify-center gap-2">
+                                <span className="text-center font-semibold ">
+                                    {isRateMode ? 'Tạo bài đánh giá' : 'Tạo bài hỏi đáp'}
+                                </span>
+                                <Controller
+                                    name="isRateMode"
+                                    control={control}
+                                    render={({ field }) => (
+                                        <Switch
+                                            id="rate-mode"
+                                            checked={field.value}
+                                            onCheckedChange={(checked) => {
+                                                if (!checked) {
+                                                    setValue('rating', null)
+                                                }
+                                                field.onChange(checked)
+                                            }}
+                                        />
+                                    )}
+                                />
                             </DialogTitle>
                         </DialogHeader>
 
@@ -210,39 +251,60 @@ export default function CreatePostDialog({ open, onOpenChange }: CreatePostDialo
                                 {/* Avatar + rating */}
                                 <div className="flex items-center gap-3">
                                     <ProfileAvatar
-                                        userId={profile?.id}
+                                        avatarUrl={profile?.avatarUrl}
+                                        userName={profile?.userName}
                                         extraClassName="max-w-[250px]"
                                         className="size-10"
                                         extra={
-                                            <span
-                                                className="flex items-center gap-1 text-xs text-muted-foreground"
-                                                data-tour-step-id={CreatePostStep.STEP_1}
-                                            >
-                                                <p className="shrink-0">Đánh giá: </p>
-                                                <Field className="flex flex-col items-center gap-2">
-                                                    <Controller
-                                                        name="rating"
-                                                        control={control}
-                                                        render={({ field }) => (
-                                                            <Rating
-                                                                rating={field.value}
-                                                                editable={!isPending}
-                                                                onRatingChange={field.onChange}
-                                                                size="sm"
+                                            isRateMode ? (
+                                                <div className="flex flex-col justify-start">
+                                                    <span
+                                                        className="flex items-center gap-1 text-xs text-muted-foreground"
+                                                        data-tour-step-id={CreatePostStep.STEP_1}
+                                                    >
+                                                        <p className="shrink-0">Đánh giá: </p>
+                                                        <Field className="flex flex-col items-center gap-2">
+                                                            <Controller
+                                                                name="rating"
+                                                                control={control}
+                                                                render={({ field }) => (
+                                                                    <Rating
+                                                                        rating={field.value}
+                                                                        editable={!isPending}
+                                                                        onRatingChange={
+                                                                            field.onChange
+                                                                        }
+                                                                        size="sm"
+                                                                    />
+                                                                )}
                                                             />
-                                                        )}
-                                                    />
-                                                </Field>
-                                            </span>
+                                                        </Field>
+                                                    </span>
+                                                    {errors.rating && (
+                                                        <p className="text-sm text-destructive">
+                                                            {errors.rating.message}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                            ) : (
+                                                <span
+                                                    className="flex items-center gap-1 text-xs text-muted-foreground"
+                                                    data-tour-step-id={CreatePostStep.STEP_1}
+                                                >
+                                                    <p className="shrink-0">Hỏi đáp</p>
+                                                </span>
+                                            )
                                         }
                                     />
+                                    {errors.rating && (
+                                        <p className="text-sm text-destructive">
+                                            {errors.rating.message} {watch('rating')}
+                                        </p>
+                                    )}
                                 </div>
 
                                 {/* Content */}
-                                <Field
-                                    className="space-y-2"
-                                    data-tour-step-id={CreatePostStep.STEP_2}
-                                >
+                                <Field data-tour-step-id={CreatePostStep.STEP_2}>
                                     <Textarea
                                         id="content"
                                         placeholder="Trải nghiệm của bạn như thế nào?"
@@ -251,6 +313,7 @@ export default function CreatePostDialog({ open, onOpenChange }: CreatePostDialo
                                         className="min-h-32 p-0 resize-none border-0 shadow-none focus-visible:ring-0"
                                         {...register('content')}
                                     />
+
                                     {errors.content && (
                                         <p className="text-sm text-destructive">
                                             {errors.content.message}
@@ -265,6 +328,7 @@ export default function CreatePostDialog({ open, onOpenChange }: CreatePostDialo
                                     <SelectedImagesPreview
                                         files={selectedFiles}
                                         onClear={handleClearImages}
+                                        onClearImage={handleClearImage}
                                     />
                                 )}
 

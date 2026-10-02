@@ -1,6 +1,5 @@
 'use client'
 import { AiFillDislike, AiFillLike, AiOutlineDislike, AiOutlineLike } from 'react-icons/ai'
-import { VscCommentDiscussionQuote } from 'react-icons/vsc'
 import { FaBookmark, FaRegBookmark, FaStar } from 'react-icons/fa'
 import { Post, ReactionType } from '../create-post/postInterface'
 import { ImageGallery } from '@/components/reui/image-gallery'
@@ -8,7 +7,6 @@ import ProfileAvatar from '../auth/components/ProfileAvatar'
 import { getTimeAgo } from '@/lib/utils/dateCoverter'
 import dayjs from 'dayjs'
 import useProfileStore from '@/stores/useProfileStore'
-import { IoMdLink } from 'react-icons/io'
 import { useBookmarkPost, useReactToPost } from '@/lib/api/post/postQuery'
 import { useCallback, useState } from 'react'
 import { toast } from '@/components/ui/toast'
@@ -16,12 +14,13 @@ import { Button } from '@/components/ui/button'
 import { useDebouncedCallback } from 'use-debounce'
 import AuthRequired from '@/components/AuthRequired'
 import { ExpandableText } from '@/components/ExpandableText'
+import { ListLink } from './components/ListLink'
+import { Comments } from './components/Comments'
+import { cn } from 'cn'
 
-type Props = {
-    post: Post
-}
+type Props = { post: Post; isReview?: boolean; classNames?: string }
 
-export function ReviewPostCard({ post }: Props) {
+export function ReviewPostCard({ post, isReview = false, classNames }: Props) {
     const currentUser = useProfileStore((state) => state.profile)
     const [clientPost, setClientPost] = useState<Post>(post)
     const { mutate: reactToPost } = useReactToPost()
@@ -33,6 +32,23 @@ export function ReviewPostCard({ post }: Props) {
             {
                 onError: (error) => {
                     setClientPost({ ...post })
+                    toast.add({
+                        title:
+                            error.response?.data.message ||
+                            'Đã có lỗi xảy ra, vui lòng thử lại sau.',
+                        type: 'error',
+                    })
+                },
+            },
+        )
+    }, 1000)
+
+    const debouncedBookmark = useDebouncedCallback(() => {
+        bookmarkPost(
+            { postId: clientPost.id, isBookmarked: clientPost.isBookmarked },
+            {
+                onError: (error) => {
+                    setClientPost(post)
                     toast.add({
                         title:
                             error.response?.data.message ||
@@ -84,15 +100,26 @@ export function ReviewPostCard({ post }: Props) {
         debouncedReact(reactionType)
     }, [])
 
-    const handleBookmarkPost = () => {
-        bookmarkPost(clientPost.id)
-    }
+    const handleBookmarkPost = useCallback(() => {
+        setClientPost((prev) => {
+            return {
+                ...prev,
+                isBookmarked: !prev.isBookmarked,
+            }
+        })
+        debouncedBookmark()
+    }, [])
 
     return (
-        <article className="border-sand mb-2 overflow-hidden sm:rounded-2xl sm:border bg-card">
+        <article
+            className={cn(
+                'border-sand mb-2 overflow-hidden sm:rounded-2xl sm:border bg-card',
+                classNames,
+            )}
+        >
             <ProfileAvatar
                 avatarUrl={clientPost.author.avatarUrl}
-                fullName={clientPost.author.fullName}
+                userName={clientPost.author.userName}
                 afterName={
                     <span className="text-muted-foreground text-xs">
                         {getTimeAgo(dayjs(clientPost.createdAt), { relativeDays: true })}
@@ -100,24 +127,31 @@ export function ReviewPostCard({ post }: Props) {
                 }
                 extra={
                     <span className="text-muted-foreground text-sm flex items-baseline gap-1">
-                        Điểm đánh giá:{' '}
-                        <span className="flex items-baseline gap-0.5">
-                            {clientPost.rating} <FaStar className="size-2.5 text-yellow-500" />
-                        </span>
+                        {clientPost.rating ? (
+                            <>
+                                Điểm đánh giá:{' '}
+                                <span className="flex items-baseline gap-0.5">
+                                    {clientPost.rating}{' '}
+                                    <FaStar className="size-2.5 text-yellow-500" />
+                                </span>
+                            </>
+                        ) : (
+                            'Hỏi đáp'
+                        )}
                     </span>
                 }
-                rootClassName="px-4 pt-4"
+                rootClassName="px-3 pt-3"
             />
 
-            <div className="px-4 py-3">
-                <ExpandableText text={clientPost.content} lines={3} />
+            <div className="px-3 pt-3 pb-0">
+                <ExpandableText text={clientPost.content} lines={3} expandAll={isReview} />
             </div>
 
             {clientPost.images.length > 0 && (
                 <ImageGallery images={clientPost.images.map((image) => image.url)} />
             )}
 
-            <div className="flex items-center px-4 py-3 text-sm gap-1 justify-between">
+            <div className="flex items-center px-3 py-3 text-sm gap-1 justify-between">
                 <div className="flex items-center gap-2">
                     <div className="flex items-center">
                         <AuthRequired onAction={() => handleReactToPost(ReactionType.Like)}>
@@ -159,41 +193,13 @@ export function ReviewPostCard({ post }: Props) {
                         <span className="text-xs">{clientPost.dislikeCount}</span>
                     </div>
 
-                    <div className="flex items-center">
-                        <AuthRequired onAction={() => {}}>
-                            {(handleClick) => (
-                                <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    className={`rounded-lg`}
-                                    onClick={handleClick}
-                                >
-                                    <VscCommentDiscussionQuote className="size-6" />
-                                </Button>
-                            )}
-                        </AuthRequired>
-                        <span className="text-teal">{clientPost.commentCount}</span>
-                    </div>
+                    <Comments post={clientPost} />
 
-                    <div className="flex items-center">
-                        <AuthRequired onAction={() => {}}>
-                            {(handleClick) => (
-                                <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    className={`rounded-lg`}
-                                    onClick={handleClick}
-                                >
-                                    <IoMdLink className="size-6" />
-                                </Button>
-                            )}
-                        </AuthRequired>
-                        <span className="text-xs">{clientPost.links.length}</span>
-                    </div>
+                    <ListLink links={clientPost.links} postId={clientPost.id} />
                 </div>
 
                 <div className="flex items-center">
-                    <AuthRequired onAction={() => {}}>
+                    <AuthRequired onAction={() => handleBookmarkPost()}>
                         {(handleClick) => (
                             <Button
                                 variant="ghost"
@@ -213,11 +219,11 @@ export function ReviewPostCard({ post }: Props) {
             </div>
 
             {currentUser && (
-                <div className="border-sand border-t px-4 py-3">
+                <div className="border-sand border-t px-3 py-3">
                     <form className="flex gap-2">
                         <ProfileAvatar
                             avatarUrl={currentUser?.avatarUrl}
-                            fullName={currentUser?.fullName}
+                            userName={currentUser?.userName}
                             onlyAvatar
                         />
                         <input

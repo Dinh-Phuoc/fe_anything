@@ -1,6 +1,10 @@
-import { CursorPaginatedResponse, WriteResponse } from '@/interfaces/responseInterfaces'
+import {
+    CursorPaginatedResponse,
+    ReadResponse,
+    WriteResponse,
+} from '@/interfaces/responseInterfaces'
 import { BaseApi } from '../baseApi'
-import { CreatePostRequest, ReactToPostRequest } from './postInterface'
+import { BookmarkPostRequest, CreatePostRequest, ReactToPostRequest } from './postInterface'
 import { ClientQuery } from '@/hooks/useClientQuery'
 import { Post } from '@/features/create-post/postInterface'
 
@@ -13,6 +17,14 @@ export class PostApi extends BaseApi {
         return await this.post('/create', post, undefined, {
             requireAuth: true,
         })
+    }
+
+    async getPostById(id: string): Promise<ReadResponse<Post>> {
+        return await this.get(`/${id}`)
+    }
+
+    async getCommentsByPostId(postId: string): Promise<ReadResponse<Comment[]>> {
+        return await this.get(`/comments/${postId}`)
     }
 
     async getPosts(query?: ClientQuery): Promise<CursorPaginatedResponse<Post>> {
@@ -30,10 +42,15 @@ export class PostApi extends BaseApi {
         )
     }
 
-    async bookmarkPost(postId: string): Promise<WriteResponse> {
-        return await this.post(`/bookmark/${postId}`, undefined, undefined, {
-            requireAuth: true,
-        })
+    async bookmarkPost(payload: BookmarkPostRequest): Promise<WriteResponse> {
+        return await this.post(
+            `/bookmark/${payload.postId}`,
+            { isBookmarked: payload.isBookmarked },
+            undefined,
+            {
+                requireAuth: true,
+            },
+        )
     }
 }
 

@@ -77,63 +77,69 @@ export function SiteHeader() {
             <header className={siteHeaderWrapper}>
                 <Logo />
                 <div className="flex items-center gap-2">
-                    <Tooltip content={<p>Tạo đánh giá</p>} contentProps={{ side: 'bottom' }}>
-                        {/* div rỗng để truyền asChild cho Tooltip */}
-                        <div>
-                            <CreatePostButton />
-                        </div>
-                    </Tooltip>
-                    <Tooltip content={<p>Thông báo</p>} contentProps={{ side: 'bottom' }}>
-                        <RoundedButton>
-                            <BiBell />
-                        </RoundedButton>
-                    </Tooltip>
                     {profile ? (
-                        <DropdownMenu>
-                            <DropdownMenuTrigger>
-                                <ProfileAvatar
-                                    avatarUrl={profile.avatarUrl}
-                                    fullName={profile.fullName}
-                                    onlyAvatar
-                                    rootClassName="cursor-pointer"
-                                />
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent className="w-auto max-w-80 text-black">
-                                <DropdownMenuGroup>
-                                    <DropdownMenuLabel>
-                                        <ProfileAvatar
-                                            avatarUrl={profile.avatarUrl}
-                                            fullName={profile.fullName}
-                                            extra={
-                                                <p className="text-sm truncate max-w-[100px]"></p>
-                                            }
-                                        />
-                                    </DropdownMenuLabel>
-                                </DropdownMenuGroup>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuGroup>
-                                    <DropdownMenuItem className="h-10 cursor-pointer">
-                                        <CircleUserRound />
-                                        Trang cá nhân
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem className="h-10 cursor-pointer">
-                                        <MessageCircleQuestionMark />
-                                        Báo lỗi và góp ý
-                                    </DropdownMenuItem>
-                                </DropdownMenuGroup>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuGroup>
-                                    <Button
-                                        variant="ghost"
-                                        className="w-full h-10 justify-start text-red-500 hover:text-red-500"
-                                        onClick={handleLogout}
-                                    >
-                                        <LogOut />
-                                        Đăng xuất
-                                    </Button>
-                                </DropdownMenuGroup>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
+                        <>
+                            <Tooltip
+                                content={<p>Tạo đánh giá</p>}
+                                contentProps={{ side: 'bottom' }}
+                            >
+                                {/* div rỗng để truyền asChild cho Tooltip */}
+                                <div>
+                                    <CreatePostButton />
+                                </div>
+                            </Tooltip>
+                            <Tooltip content={<p>Thông báo</p>} contentProps={{ side: 'bottom' }}>
+                                <RoundedButton>
+                                    <BiBell />
+                                </RoundedButton>
+                            </Tooltip>
+
+                            <DropdownMenu>
+                                <DropdownMenuTrigger>
+                                    <ProfileAvatar
+                                        avatarUrl={profile.avatarUrl}
+                                        userName={profile.userName}
+                                        onlyAvatar
+                                        rootClassName="cursor-pointer"
+                                    />
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent className="w-auto max-w-80 text-black">
+                                    <DropdownMenuGroup>
+                                        <DropdownMenuLabel>
+                                            <ProfileAvatar
+                                                avatarUrl={profile.avatarUrl}
+                                                userName={profile.userName}
+                                                extra={
+                                                    <p className="text-sm truncate max-w-[100px]"></p>
+                                                }
+                                            />
+                                        </DropdownMenuLabel>
+                                    </DropdownMenuGroup>
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuGroup>
+                                        <DropdownMenuItem className="h-10 cursor-pointer">
+                                            <CircleUserRound />
+                                            Trang cá nhân
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem className="h-10 cursor-pointer">
+                                            <MessageCircleQuestionMark />
+                                            Báo lỗi và góp ý
+                                        </DropdownMenuItem>
+                                    </DropdownMenuGroup>
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuGroup>
+                                        <Button
+                                            variant="ghost"
+                                            className="w-full h-10 justify-start text-red-500 hover:text-red-500"
+                                            onClick={handleLogout}
+                                        >
+                                            <LogOut />
+                                            Đăng xuất
+                                        </Button>
+                                    </DropdownMenuGroup>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                        </>
                     ) : (
                         <Button
                             className="cursor-pointer"

@@ -73,13 +73,15 @@ export function CustomQueryClientProvider({ children }: { children: React.ReactN
                         if (error instanceof AxiosError) {
                             const status = error.response?.status
                             if (status && [401, 403, 419, 400].includes(status)) return
-                            if (status && status >= 500) return
-
-                            toast.add({
-                                title: 'Thao tác thất bại',
-                                description: error.response?.data?.message ?? 'Đã có lỗi xảy ra.',
-                                priority: 'low',
-                            })
+                            if (status && status >= 500) {
+                                toast.add({
+                                    title: 'Thao tác thất bại',
+                                    description:
+                                        error.response?.data?.message ?? 'Đã có lỗi xảy ra.',
+                                    priority: 'low',
+                                })
+                                return
+                            }
                         }
                     },
                 }),
