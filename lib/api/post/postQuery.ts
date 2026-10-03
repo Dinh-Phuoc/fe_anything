@@ -1,4 +1,10 @@
-import { InfiniteData, useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query'
+import {
+    InfiniteData,
+    useInfiniteQuery,
+    useMutation,
+    useQuery,
+    useQueryClient,
+} from '@tanstack/react-query'
 import {
     ApiErrorResponse,
     WriteResponse,
@@ -7,12 +13,20 @@ import {
     UseQueryOpts,
     ReadResponse,
 } from '@/interfaces/responseInterfaces'
-import { PostQueryKey } from './postQueryKey'
+import { PostQueryKey, postQueryKeys } from './postQueryKey'
 import { postApi } from './postApi'
-import { BookmarkPostRequest, CreatePostRequest, ReactToPostRequest } from './postInterface'
+import {
+    BookmarkPostRequest,
+    CreatePostCommentRequest,
+    CreatePostRequest,
+    GetPostCommentsRequest,
+    ReactToPostRequest,
+} from './postInterface'
 import { ClientQuery } from '@/hooks/useClientQuery'
-import { Post } from '@/features/create-post/postInterface'
+import { Post, PostComment } from '@/features/create-post/postInterface'
+import useProfileStore from '@/stores/useProfileStore'
 
+// Posts queries
 export const useCreatePost = (options?: UseMutationOpts) => {
     return useMutation<WriteResponse, ApiErrorResponse, CreatePostRequest>({
         mutationKey: [PostQueryKey.CREATE_POST],
@@ -23,16 +37,8 @@ export const useCreatePost = (options?: UseMutationOpts) => {
 
 export const useGetPostById = (id: string, options?: UseQueryOpts<Post>) => {
     return useQuery<ReadResponse<Post>, ApiErrorResponse>({
-        queryKey: [PostQueryKey.GET_POST_BY_ID, id],
+        queryKey: postQueryKeys.postById(id),
         queryFn: () => postApi.getPostById(id),
-        ...options,
-    })
-}
-
-export const useGetCommentsByPostId = (postId: string, options?: UseQueryOpts<Comment[]>) => {
-    return useQuery<ReadResponse<Comment[]>, ApiErrorResponse>({
-        queryKey: [PostQueryKey.GET_COMMENTS_BY_POST_ID, postId],
-        queryFn: () => postApi.getCommentsByPostId(postId),
         ...options,
     })
 }
@@ -46,10 +52,10 @@ export const useGetPostsInfinite = (clientQuery: ClientQuery, options?: UseInfin
         CursorPaginatedResponse<Post>,
         ApiErrorResponse,
         InfiniteData<CursorPaginatedResponse<Post>, string | null>,
-        ['posts', ClientQuery],
+        [PostQueryKey.GET_POSTS, ClientQuery],
         string | null
     >({
-        queryKey: ['posts', clientQuery],
+        queryKey: [PostQueryKey.GET_POSTS, clientQuery],
         initialPageParam: null,
         queryFn: ({ pageParam }) =>
             postApi.getPosts({
@@ -75,5 +81,141 @@ export const useBookmarkPost = (options?: UseMutationOpts) => {
         mutationKey: [PostQueryKey.BOOKMARK_POST],
         mutationFn: (payload) => postApi.bookmarkPost(payload),
         ...options,
+    })
+}
+
+// Comments queries
+export const useGetCommentsByPostId = (
+    request: GetPostCommentsRequest,
+    options?: UseInfiniteQueryOpts,
+) => {
+    return useInfiniteQuery<
+        CursorPaginatedResponse<PostComment>,
+        ApiErrorResponse,
+        InfiniteData<CursorPaginatedResponse<PostComment>, string | null>,
+        ReturnType<typeof postQueryKeys.commentsByPostId>,
+        string | null
+    >({
+        queryKey: postQueryKeys.commentsByPostId(request.postId),
+        initialPageParam: null,
+        queryFn: ({ pageParam }) =>
+            postApi.getCommentsByPostId({
+                postId: request.postId,
+                query: {
+                    ...request.query,
+                    cursor: pageParam,
+                },
+            }),
+        getNextPageParam: (lastPage) =>
+            lastPage.cursorPagination.hasNext ? lastPage.cursorPagination.nextCursor : undefined,
+        ...options,
+    })
+}
+
+interface CreateCommentContext {
+    previousComment: InfiniteData<CursorPaginatedResponse<PostComment>>
+    previousPost: ReadResponse<Post> | undefined
+    tempId: string
+    queryKey: ReturnType<typeof postQueryKeys.commentsByPostId>
+    postQueryKey: ReturnType<typeof postQueryKeys.postById>
+}
+
+export function useCreateComment() {
+    const queryClient = useQueryClient()
+
+    return useMutation<
+        WriteResponse<PostComment>,
+        ApiErrorResponse,
+        CreatePostCommentRequest,
+        CreateCommentContext
+    >({
+        mutationKey: [PostQueryKey.CREATE_POST_COMMENT],
+        mutationFn: (payload: CreatePostCommentRequest) => postApi.createPostComment(payload),
+
+        onMutate: async (payload) => {
+            const queryKey = postQueryKeys.commentsByPostId(payload.postId)
+            const postQueryKey = postQueryKeys.postById(payload.postId)
+
+            await queryClient.cancelQueries({ queryKey })
+            await queryClient.cancelQueries({ queryKey: postQueryKey })
+
+            const previousPost = queryClient.getQueryData<ReadResponse<Post>>(postQueryKey)
+            const previousComment =
+                queryClient.getQueryData<InfiniteData<CursorPaginatedResponse<PostComment>>>(
+                    queryKey,
+                )
+
+            const tempId = `temp-${crypto.randomUUID()}`
+            const optimisticComment: PostComment = {
+                id: tempId,
+                content: payload.content,
+                rating: payload.rating,
+                createdAt: new Date(),
+                replyCount: 0,
+                status: 'pending',
+                author: {
+                    id: useProfileStore.getState().profile!.id,
+                    userName: useProfileStore.getState().profile!.userName,
+                    avatarUrl: useProfileStore.getState().profile!.avatarUrl,
+                },
+                likeCount: 0,
+            }
+
+            queryClient.setQueryData(
+                queryKey,
+                (old: InfiniteData<CursorPaginatedResponse<PostComment>> | undefined) => {
+                    if (!old) return old
+                    return {
+                        ...old,
+                        pages: [
+                            {
+                                ...old.pages[0],
+                                data: [optimisticComment, ...old.pages[0].data],
+                            },
+                            ...old.pages.slice(1),
+                        ],
+                    }
+                },
+            )
+
+            // Tăng commentCount ngay trên cache Post
+            queryClient.setQueryData(postQueryKey, (old: ReadResponse<Post> | undefined) => {
+                if (!old) return old
+                return {
+                    ...old,
+                    data: { ...old.data, commentCount: old.data.commentCount + 1 },
+                }
+            })
+
+            return { previousComment, previousPost, tempId, queryKey, postQueryKey }
+        },
+
+        onSuccess: (response, _payload, context) => {
+            queryClient.setQueryData(
+                context.queryKey,
+                (old: InfiniteData<CursorPaginatedResponse<PostComment>> | undefined) => {
+                    if (!old) return old
+                    return {
+                        ...old,
+                        pages: old.pages.map((page) => ({
+                            ...page,
+                            data: page.data.map((item) =>
+                                item.id === context.tempId ? response.data : item,
+                            ),
+                        })),
+                    }
+                },
+            )
+        },
+
+        onError: (_err, _payload, context) => {
+            if (context?.previousComment) {
+                queryClient.setQueryData(context.queryKey, context.previousComment)
+            }
+
+            if (context?.previousPost) {
+                queryClient.setQueryData(context.postQueryKey, context.previousPost)
+            }
+        },
     })
 }

@@ -1,13 +1,12 @@
-import { Card, CardContent, CardHeader } from './ui/card'
+import { cn } from 'cn'
+import { Card, CardContent } from './ui/card'
 import { Skeleton } from './ui/skeleton'
+import { AvatarTextSkeleton } from './AvatarTextSkeleton'
 
-export default function PostSkeleton() {
+export default function PostSkeleton({ classNames }: { classNames?: string }) {
     return (
-        <Card className="w-full">
-            <CardHeader>
-                <Skeleton className="h-4 w-2/3" />
-                <Skeleton className="h-4 w-1/2" />
-            </CardHeader>
+        <Card className={cn('w-full', classNames)}>
+            <AvatarTextSkeleton classNames="px-3" />
             <CardContent>
                 <Skeleton className="aspect-video w-full" />
             </CardContent>

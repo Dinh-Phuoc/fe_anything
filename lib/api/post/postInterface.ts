@@ -1,5 +1,6 @@
 import { LinkInterface, ReactionType } from '@/features/create-post/postInterface'
 import { UploadResult } from '../uploads/uploadInterface'
+import { ClientQuery } from '@/hooks/useClientQuery'
 
 export interface CreatePostRequest {
     content: string
@@ -16,4 +17,20 @@ export interface ReactToPostRequest {
 export interface BookmarkPostRequest {
     postId: string
     isBookmarked: boolean
+}
+
+export interface CreatePostCommentRequest {
+    postId: string
+    content: string
+    rating: number
+    parentCommentId?: string
+}
+
+export interface DeletePostCommentRequest {
+    commentId: string
+}
+
+export interface GetPostCommentsRequest {
+    postId: string
+    query?: ClientQuery
 }

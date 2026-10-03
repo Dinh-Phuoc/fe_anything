@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { ComponentProps } from 'react'
+import { ComponentProps, memo } from 'react'
 import { cn } from 'cn'
 import { FaRegUser } from 'react-icons/fa'
 
@@ -15,7 +15,7 @@ interface ProfileAvatarProps extends ComponentProps<typeof Button> {
     extraClassName?: string
 }
 
-export default function ProfileAvatar({
+function ProfileAvatar({
     userName,
     avatarUrl,
     onlyAvatar = false,
@@ -52,3 +52,5 @@ export default function ProfileAvatar({
         </div>
     )
 }
+
+export default memo(ProfileAvatar)

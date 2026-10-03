@@ -6,22 +6,21 @@ import { ImageGallery } from '@/components/reui/image-gallery'
 import ProfileAvatar from '../auth/components/ProfileAvatar'
 import { getTimeAgo } from '@/lib/utils/dateCoverter'
 import dayjs from 'dayjs'
-import useProfileStore from '@/stores/useProfileStore'
 import { useBookmarkPost, useReactToPost } from '@/lib/api/post/postQuery'
-import { useCallback, useState } from 'react'
+import { memo, useCallback, useState } from 'react'
 import { toast } from '@/components/ui/toast'
 import { Button } from '@/components/ui/button'
 import { useDebouncedCallback } from 'use-debounce'
 import AuthRequired from '@/components/AuthRequired'
-import { ExpandableText } from '@/components/ExpandableText'
 import { ListLink } from './components/ListLink'
-import { Comments } from './components/Comments'
 import { cn } from 'cn'
+import { Truncate } from '@apollosuny/react-truncate'
+import Link from 'next/link'
+import { VscCommentDiscussionQuote } from 'react-icons/vsc'
 
-type Props = { post: Post; isReview?: boolean; classNames?: string }
+type Props = { post: Post; classNames?: string }
 
-export function ReviewPostCard({ post, isReview = false, classNames }: Props) {
-    const currentUser = useProfileStore((state) => state.profile)
+function ReviewPostCard({ post, classNames }: Props) {
     const [clientPost, setClientPost] = useState<Post>(post)
     const { mutate: reactToPost } = useReactToPost()
     const { mutate: bookmarkPost } = useBookmarkPost()
@@ -144,7 +143,13 @@ export function ReviewPostCard({ post, isReview = false, classNames }: Props) {
             />
 
             <div className="px-3 pt-3 pb-0">
-                <ExpandableText text={clientPost.content} lines={3} expandAll={isReview} />
+                <Truncate
+                    lines={3}
+                    moreLabel={<span className="font-semibold">Xem thêm</span>}
+                    lessLabel={<span className="font-semibold">...Thu gọn</span>}
+                >
+                    {clientPost.content}
+                </Truncate>
             </div>
 
             {clientPost.images.length > 0 && (
@@ -193,7 +198,15 @@ export function ReviewPostCard({ post, isReview = false, classNames }: Props) {
                         <span className="text-xs">{clientPost.dislikeCount}</span>
                     </div>
 
-                    <Comments post={clientPost} />
+                    <div className="flex items-center gap-1">
+                        <Link
+                            href={`/connoisseur/${post.author.id}/${post.id}`}
+                            className={`rounded-lg`}
+                        >
+                            <VscCommentDiscussionQuote className="size-6" />
+                        </Link>
+                        <span className="text-teal">{post.commentCount}</span>
+                    </div>
 
                     <ListLink links={clientPost.links} postId={clientPost.id} />
                 </div>
@@ -217,22 +230,8 @@ export function ReviewPostCard({ post, isReview = false, classNames }: Props) {
                     </AuthRequired>
                 </div>
             </div>
-
-            {currentUser && (
-                <div className="border-sand border-t px-3 py-3">
-                    <form className="flex gap-2">
-                        <ProfileAvatar
-                            avatarUrl={currentUser?.avatarUrl}
-                            userName={currentUser?.userName}
-                            onlyAvatar
-                        />
-                        <input
-                            placeholder="Viết bình luận…"
-                            className="bg-sand/60 placeholder:text-subtle focus:ring-brand/30 flex-1 rounded-full px-4 py-2 text-sm focus:ring-2 focus:outline-none"
-                        />
-                    </form>
-                </div>
-            )}
         </article>
     )
 }
+
+export default memo(ReviewPostCard)

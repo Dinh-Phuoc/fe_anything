@@ -24,7 +24,14 @@ export interface CursorPaginationMeta {
     hasNext: boolean
 }
 
-export interface WriteResponse extends BaseResponse {}
+export interface CursorPaginatedResponse<T> extends BaseResponse {
+    data: T[]
+    cursorPagination: CursorPaginationMeta
+}
+
+export interface WriteResponse<T = any> extends BaseResponse {
+    data?: T
+}
 export interface UploadResponse<T> extends ReadResponse<T> {}
 export interface ErrorResponse extends BaseResponse {
     error: string
@@ -36,11 +43,6 @@ export interface ReadResponse<T> extends BaseResponse {
 export interface PagePaginatedResponse<T> extends BaseResponse {
     data: T[]
     pagePagination: PagePaginationMeta
-}
-
-export interface CursorPaginatedResponse<T> extends BaseResponse {
-    data: T[]
-    cursorPagination: CursorPaginationMeta
 }
 
 export interface ApiErrorResponse extends AxiosError<ErrorResponse> {}

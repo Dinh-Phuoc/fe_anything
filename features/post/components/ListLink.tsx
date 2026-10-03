@@ -43,7 +43,7 @@ function getColor(type: LinkInterface['type']): string {
     }
 }
 
-export function ListLink({ links, postId }: Props) {
+export function ListLink({ links }: Props) {
     return (
         <Popover>
             <PopoverTrigger asChild>

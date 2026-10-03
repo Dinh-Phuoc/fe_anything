@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { useWindowVirtualizer } from '@tanstack/react-virtual'
-import { ReviewPostCard } from './ReviewPostCard'
+import ReviewPostCard from './ReviewPostCard'
 import { Post } from '@/features/create-post/postInterface'
 
 interface VirtualPostListProps {

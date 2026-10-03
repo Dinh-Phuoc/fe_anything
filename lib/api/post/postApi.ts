@@ -4,15 +4,23 @@ import {
     WriteResponse,
 } from '@/interfaces/responseInterfaces'
 import { BaseApi } from '../baseApi'
-import { BookmarkPostRequest, CreatePostRequest, ReactToPostRequest } from './postInterface'
+import {
+    BookmarkPostRequest,
+    CreatePostCommentRequest,
+    CreatePostRequest,
+    DeletePostCommentRequest,
+    GetPostCommentsRequest,
+    ReactToPostRequest,
+} from './postInterface'
 import { ClientQuery } from '@/hooks/useClientQuery'
-import { Post } from '@/features/create-post/postInterface'
+import { Post, PostComment } from '@/features/create-post/postInterface'
 
 export class PostApi extends BaseApi {
     constructor() {
         super('/posts')
     }
 
+    // Posts
     async createPost(post: CreatePostRequest): Promise<WriteResponse> {
         return await this.post('/create', post, undefined, {
             requireAuth: true,
@@ -21,10 +29,6 @@ export class PostApi extends BaseApi {
 
     async getPostById(id: string): Promise<ReadResponse<Post>> {
         return await this.get(`/${id}`)
-    }
-
-    async getCommentsByPostId(postId: string): Promise<ReadResponse<Comment[]>> {
-        return await this.get(`/comments/${postId}`)
     }
 
     async getPosts(query?: ClientQuery): Promise<CursorPaginatedResponse<Post>> {
@@ -51,6 +55,26 @@ export class PostApi extends BaseApi {
                 requireAuth: true,
             },
         )
+    }
+
+    // Comments
+    async getCommentsByPostId(
+        request: GetPostCommentsRequest,
+    ): Promise<CursorPaginatedResponse<PostComment>> {
+        return await this.get(`/comments/${request.postId}`, { params: request.query })
+    }
+
+    async createPostComment(request: CreatePostCommentRequest): Promise<WriteResponse> {
+        const { postId, ...rest } = request
+        return await this.post(`/comments/${postId}`, rest, undefined, {
+            requireAuth: true,
+        })
+    }
+
+    async deletePostComment(request: DeletePostCommentRequest): Promise<WriteResponse> {
+        return await this.delete(`/comments/${request.commentId}`, undefined, {
+            requireAuth: true,
+        })
     }
 }
 

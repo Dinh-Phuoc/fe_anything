@@ -17,7 +17,7 @@ export default function EmptyData({
 }) {
     return (
         <Empty className={cn('bg-white', className)}>
-            <EmptyContent className={contentClassName}>
+            <EmptyContent className={cn('gap-0', contentClassName)}>
                 <DotLottieReact
                     src="/dynamic/no_result_found.lottie"
                     loop

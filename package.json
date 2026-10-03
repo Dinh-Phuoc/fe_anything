@@ -13,6 +13,7 @@
     },
     "dependencies": {
         "@ai-sdk/react": "^4.0.129",
+        "@apollosuny/react-truncate": "^0.3.1",
         "@base-ui/react": "^1.8.0",
         "@hookform/resolvers": "^5.9.1",
         "@lottiefiles/dotlottie-react": "^0.19.16",
