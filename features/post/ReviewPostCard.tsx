@@ -17,6 +17,8 @@ import { cn } from 'cn'
 import { Truncate } from '@apollosuny/react-truncate'
 import Link from 'next/link'
 import { VscCommentDiscussionQuote } from 'react-icons/vsc'
+import { PostViewTracker } from '@/components/PostViewTracker'
+import useProfileStore from '@/stores/useProfileStore'
 
 type Props = { post: Post; classNames?: string }
 
@@ -24,6 +26,10 @@ function ReviewPostCard({ post, classNames }: Props) {
     const [clientPost, setClientPost] = useState<Post>(post)
     const { mutate: reactToPost } = useReactToPost()
     const { mutate: bookmarkPost } = useBookmarkPost()
+    
+    // Check if user is authenticated - use selector for reactivity
+    const profile = useProfileStore((state) => state.profile)
+    const isAuthenticated = !!profile
 
     const debouncedReact = useDebouncedCallback((reactionType: ReactionType) => {
         reactToPost(
@@ -116,6 +122,9 @@ function ReviewPostCard({ post, classNames }: Props) {
                 classNames,
             )}
         >
+            {/* Track post view when visible for 1 second */}
+            <PostViewTracker postId={post.id} enabled={isAuthenticated} />
+            
             <ProfileAvatar
                 avatarUrl={clientPost.author.avatarUrl}
                 userName={clientPost.author.userName}

@@ -3,12 +3,13 @@
 import * as React from 'react'
 import { BrainIcon } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
-
+import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
 import { MESSAGE_ANIMATIONS, MessageAnimationPreset } from '@/lib/utils/msg-animations'
-import { MessageScrollerItem } from './message-scroller'
-import { Bubble, BubbleContent } from './bubble'
-import { Message, MessageContent } from './message'
-
+import { MessageScrollerItem } from '@/components/ui/message-scroller'
+import { Bubble, BubbleContent } from '@/components/ui/bubble'
+import { Message, MessageContent } from '@/components/ui/message'
+import { ChatMessageRole } from '@/lib/api/ai-chat/aiChatInterface'
 type MessageAnimatedPart = {
     content?: unknown
     type: string
@@ -17,7 +18,7 @@ type MessageAnimatedPart = {
 
 type MessageAnimatedMessage = {
     id: string
-    role: string
+    role: ChatMessageRole
     text?: string
     parts?: ReadonlyArray<MessageAnimatedPart>
 }
@@ -41,7 +42,7 @@ function MessageAnimated({
     userVariant?: React.ComponentProps<typeof Bubble>['variant']
 }) {
     const shouldReduceMotion = useReducedMotion()
-    const isUserMessage = message.role === 'user'
+    const isUserMessage = message.role === ChatMessageRole.User
 
     if (isUserMessage) {
         return (
@@ -88,18 +89,13 @@ function MessageAnimatedRow({
     message: MessageAnimatedMessage
     userVariant: React.ComponentProps<typeof Bubble>['variant']
 }) {
-    const isUserMessage = message.role === 'user'
+    const isUserMessage = message.role === ChatMessageRole.User
     const parts = getMessageAnimatedContentParts(message)
 
     return (
         <Message align={isUserMessage ? 'end' : 'start'}>
             <MessageContent>
                 {parts.map((part) => {
-                    const paragraphs = part.text
-                        .split(/\n\s*\n/)
-                        .map((paragraph) => paragraph.trim())
-                        .filter(Boolean)
-
                     if (part.type === 'reasoning') {
                         return (
                             <div
@@ -111,14 +107,23 @@ function MessageAnimatedRow({
                                     Reasoning
                                 </div>
                                 <div className="space-y-1.5 text-sm">
-                                    {paragraphs.map((paragraph, paragraphIndex) => (
-                                        <p
-                                            key={`${part.key}-${paragraphIndex}`}
-                                            className="whitespace-pre-wrap"
-                                        >
-                                            {paragraph}
-                                        </p>
-                                    ))}
+                                    <ReactMarkdown
+                                        components={{
+                                            a: ({ href, children }) => (
+                                                <a
+                                                    href={href}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="font-medium text-primary underline underline-offset-4 hover:opacity-80 transition-opacity"
+                                                >
+                                                    {children}
+                                                </a>
+                                            ),
+                                        }}
+                                        remarkPlugins={[remarkGfm]}
+                                    >
+                                        {part.text}
+                                    </ReactMarkdown>
                                 </div>
                             </div>
                         )
@@ -130,14 +135,23 @@ function MessageAnimatedRow({
                             variant={isUserMessage ? userVariant : assistantVariant}
                         >
                             <BubbleContent className="space-y-2">
-                                {paragraphs.map((paragraph, paragraphIndex) => (
-                                    <p
-                                        key={`${part.key}-${paragraphIndex}`}
-                                        className="whitespace-pre-wrap"
-                                    >
-                                        {paragraph}
-                                    </p>
-                                ))}
+                                <ReactMarkdown
+                                    components={{
+                                        a: ({ href, children }) => (
+                                            <a
+                                                href={href}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="font-medium text-primary underline underline-offset-4 hover:opacity-80 transition-opacity"
+                                            >
+                                                {children}
+                                            </a>
+                                        ),
+                                    }}
+                                    remarkPlugins={[remarkGfm]}
+                                >
+                                    {part.text}
+                                </ReactMarkdown>
                             </BubbleContent>
                         </Bubble>
                     )

@@ -11,7 +11,7 @@ interface RetryableRequestConfig extends InternalAxiosRequestConfig {
     _authRetry?: boolean
 }
 
-const CSRF_COOKIE_NAME = 'XSRF-REQUEST-TOKEN'
+export const CSRF_COOKIE_NAME = 'XSRF-REQUEST-TOKEN'
 
 export const client = axios.create({
     baseURL: config.API_URL,

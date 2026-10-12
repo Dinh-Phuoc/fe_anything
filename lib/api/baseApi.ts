@@ -1,4 +1,4 @@
-import { AxiosRequestConfig } from 'axios'
+import { AxiosRequestConfig, AxiosResponse } from 'axios'
 import { client } from './client'
 
 /**
@@ -10,6 +10,7 @@ import { client } from './client'
  */
 export interface BaseApiOptions {
     requireAuth?: boolean
+    rawData?: boolean
 }
 
 export class BaseApi {
@@ -26,12 +27,12 @@ export class BaseApi {
         url: string,
         config?: AxiosRequestConfig,
         options?: BaseApiOptions,
-    ): Promise<T> {
+    ): Promise<T | AxiosResponse<any, any, {}, any>> {
         const response = await client.get(
             `${this.baseURL}${url}`,
             this.attachAuthFlag<AxiosRequestConfig>(config, options?.requireAuth),
         )
-        return response.data
+        return options?.rawData ? response : response.data
     }
 
     protected async post<T>(

@@ -27,12 +27,18 @@ export class PostApi extends BaseApi {
         })
     }
 
+    async markPostViewed(postId: string): Promise<WriteResponse> {
+        return await this.post(`/view/${postId}`, {}, undefined, {
+            requireAuth: true,
+        })
+    }
+
     async getPostById(id: string): Promise<ReadResponse<Post>> {
-        return await this.get(`/${id}`)
+        return (await this.get(`/${id}`)) as ReadResponse<Post>
     }
 
     async getPosts(query?: ClientQuery): Promise<CursorPaginatedResponse<Post>> {
-        return await this.get(`/`, { params: query })
+        return (await this.get(`/`, { params: query })) as CursorPaginatedResponse<Post>
     }
 
     async reactToPost(data: ReactToPostRequest): Promise<WriteResponse> {
@@ -61,7 +67,9 @@ export class PostApi extends BaseApi {
     async getCommentsByPostId(
         request: GetPostCommentsRequest,
     ): Promise<CursorPaginatedResponse<PostComment>> {
-        return await this.get(`/comments/${request.postId}`, { params: request.query })
+        return (await this.get(`/comments/${request.postId}`, {
+            params: request.query,
+        })) as CursorPaginatedResponse<PostComment>
     }
 
     async createPostComment(request: CreatePostCommentRequest): Promise<WriteResponse> {

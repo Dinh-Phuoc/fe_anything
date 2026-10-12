@@ -47,7 +47,7 @@ const defaultQuery: ClientQuery = {
 }
 
 const useClientQuery = (props?: ClientQueryProps) => {
-    const [clientQuery, setclientQuery] = useState<ClientQuery>()
+    const [clientQuery, setclientQuery] = useState<ClientQuery>(defaultQuery)
     const [currentPage, setCurrentPage] = useState<number>(defaultQuery.currentPage || 1)
     const [pageSize, setPageSize] = useState<number>(props?.pageSize || defaultQuery.pageSize || 50)
     const [cursor, setCursor] = useState<string>(props?.cursor || defaultQuery.cursor || null)

@@ -1,10 +1,7 @@
+'use client'
+
 import { RoundedButton } from '@/components/RoundedButton'
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+
 import { Field } from '@/components/ui/field'
 import {
     InputGroup,
@@ -12,18 +9,44 @@ import {
     InputGroupButton,
     InputGroupInput,
 } from '@/components/ui/input-group'
-import { PaperclipIcon, PlusIcon } from 'lucide-react'
 import { RiSendInsLine } from 'react-icons/ri'
+import * as React from 'react'
+
 interface InputMessageProps {
-    onClick: () => void
-    disabled: boolean
+    /** Callback khi user gửi — nhận text đã trim. Bỏ qua khi text rỗng. */
+    onSend: (text: string) => void
+    /** Disable khi đang streaming hoặc chưa chọn conversation */
+    disabled?: boolean
+    /** Placeholder tuỳ biến theo state */
+    placeholder?: string
 }
 
-export function InputMessage({ onClick, disabled }: InputMessageProps) {
+export function InputMessage({
+    onSend,
+    disabled = false,
+    placeholder = 'Trò chuyện cùng tôi',
+}: InputMessageProps) {
+    const [value, setValue] = React.useState('')
+
+    const handleSend = () => {
+        const trimmed = value.trim()
+        if (!trimmed || disabled) return
+        onSend(trimmed)
+        setValue('')
+    }
+
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        // Enter gửi, Shift+Enter xuống dòng (mặc định của input là Enter submit)
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault()
+            handleSend()
+        }
+    }
+
     return (
         <Field className="max-w-3xl">
             <InputGroup className="bg-background rounded-10 h-14 border p-1.5">
-                <InputGroupAddon className="border-none pl-2">
+                {/* <InputGroupAddon className="border-none pl-2">
                     <DropdownMenu>
                         <DropdownMenuTrigger
                             render={
@@ -48,10 +71,14 @@ export function InputMessage({ onClick, disabled }: InputMessageProps) {
                             </DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenu>
-                </InputGroupAddon>
+                </InputGroupAddon> */}
 
                 <InputGroupInput
-                    placeholder="Ask anything"
+                    placeholder={placeholder}
+                    value={value}
+                    onChange={(e) => setValue(e.target.value)}
+                    onKeyDown={handleKeyDown}
+                    disabled={disabled}
                     className="placeholder:text-muted-foreground/70 border-none px-2 text-lg shadow-none focus-visible:ring-0"
                 />
 
@@ -61,7 +88,7 @@ export function InputMessage({ onClick, disabled }: InputMessageProps) {
                         className="text-muted-foreground hover:text-foreground rounded-full size-11"
                         asChild
                     >
-                        <RoundedButton onClick={onClick} disabled={disabled}>
+                        <RoundedButton onClick={handleSend} disabled={disabled || !value.trim()}>
                             <RiSendInsLine className="size-5" />
                         </RoundedButton>
                     </InputGroupButton>

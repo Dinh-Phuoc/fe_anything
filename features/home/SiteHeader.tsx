@@ -25,8 +25,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { CircleUserRound, LogOut, MessageCircleQuestionMark } from 'lucide-react'
 import { useShallow } from 'zustand/shallow'
 import { CreatePostButton } from '../create-post/CreatePostButton'
-import { BiBell } from 'react-icons/bi'
-import { RoundedButton } from '@/components/RoundedButton'
+import { NotificationBell } from '@/components/notifications/NotificationBell'
 import { Tooltip } from '@/components/ui/tooltip'
 export function SiteHeader() {
     const [isLoggingOut, setIsLoggingOut] = useState(false)
@@ -88,11 +87,8 @@ export function SiteHeader() {
                                     <CreatePostButton />
                                 </div>
                             </Tooltip>
-                            <Tooltip content={<p>Thông báo</p>} contentProps={{ side: 'bottom' }}>
-                                <RoundedButton>
-                                    <BiBell />
-                                </RoundedButton>
-                            </Tooltip>
+
+                            <NotificationBell />
 
                             <DropdownMenu>
                                 <DropdownMenuTrigger>

@@ -1,7 +1,7 @@
 'use client'
 import { LeftRail } from '@/features/home/LeftRail'
-import { RightRail } from '@/features/home/RightRail'
 import { SiteHeader } from '@/features/home/SiteHeader'
+import { RateChat } from '@/features/rate-chat/pages/RightRail'
 import useProfileStore from '@/stores/useProfileStore'
 
 export default function MainLayout({ children }: { children: React.ReactNode }) {
@@ -17,7 +17,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
 
                     <main className="min-w-0 w-full">{children}</main>
 
-                    <aside className="min-w-0">{profile && <RightRail />}</aside>
+                    <aside className="min-w-0">{profile && <RateChat />}</aside>
                 </div>
             </div>
         </div>

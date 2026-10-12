@@ -84,6 +84,14 @@ export const useBookmarkPost = (options?: UseMutationOpts) => {
     })
 }
 
+export const useMarkPostViewed = (options?: UseMutationOpts) => {
+    return useMutation<WriteResponse, ApiErrorResponse, string>({
+        mutationKey: [PostQueryKey.MARK_POST_VIEWED],
+        mutationFn: (postId) => postApi.markPostViewed(postId),
+        ...options,
+    })
+}
+
 // Comments queries
 export const useGetCommentsByPostId = (
     request: GetPostCommentsRequest,

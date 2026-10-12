@@ -6,6 +6,7 @@ export enum PostQueryKey {
     GET_POSTS,
     REACT_TO_POST,
     BOOKMARK_POST,
+    MARK_POST_VIEWED,
 }
 
 // postQueryKeys.ts

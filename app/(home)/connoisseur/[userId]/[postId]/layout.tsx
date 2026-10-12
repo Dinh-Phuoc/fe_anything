@@ -1,6 +1,6 @@
 'use client'
 import EmptyData from '@/components/EmptyData'
-import NewsFeed from '@/features/home/pages/NewsFeed'
+import NewsFeed from '@/features/news-feed/pages/NewsFeed'
 import useClientQuery from '@/hooks/useClientQuery'
 import { useGetProfile } from '@/lib/api/users/usersQuery'
 import { useParams } from 'next/navigation'
