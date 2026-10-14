@@ -21,11 +21,11 @@ export const getTimeAgo = (
     const diffWeeks = Math.floor(diffDays / 7)
     const diffMonths = now.diff(lastSeenTime, 'month')
     if (diffMinutes < 1) {
-        return 'Vừa rồi'
+        return '1 phút'
     } else if (diffMinutes < 60) {
-        return `${diffMinutes} phút trước`
+        return `${diffMinutes} phút`
     } else if (diffMinutes < 1440) {
-        return `${Math.floor(diffMinutes / 60)} giờ trước`
+        return `${Math.floor(diffMinutes / 60)} giờ`
     } else if (options.relativeDays && diffDays < 7) {
         return `${diffDays} ngày`
     } else if (options.relativeDays && diffDays >= 7 && diffDays < 30) {

@@ -46,6 +46,7 @@ export enum PostLinkType {
 
 export interface PostComment {
     id: string
+    postId: string
     content: string
     parentCommentId?: string
     author: PostCommentAuthor
@@ -54,6 +55,7 @@ export interface PostComment {
     status?: string
     replyCount: number
     createdAt: Date
+    replies?: PostComment[]
 }
 
 export interface PostCommentAuthor {
@@ -62,7 +64,7 @@ export interface PostCommentAuthor {
     avatarUrl: string
 }
 
-export const MAX_IMAGES = 3
+export const MAX_IMAGES = 10
 export const MAX_IMAGE_SIZE_MB = 5
 export const MAX_IMAGE_SIZE = 5 * 1024 * 1024
 export const IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp' as const

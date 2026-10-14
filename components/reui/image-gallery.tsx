@@ -108,12 +108,12 @@ export function ImageGallery({
                                 {images.map((image, index) => (
                                     <CarouselItem
                                         key={index}
-                                        className="basis-1/4 cursor-pointer pl-2 sm:basis-1/8"
+                                        className="basis-auto cursor-pointer pl-2 sm:basis-1/8"
                                         onClick={() => onThumbClick(index)}
                                     >
                                         <div
                                             className={cn(
-                                                'relative aspect-square overflow-hidden rounded-md border-2 transition-all duration-300',
+                                                'max-sm:w-10 max-sm:h-10 relative aspect-square overflow-hidden rounded-md border-2 transition-all duration-300',
                                                 index === selectedIndex
                                                     ? 'border-white opacity-100 ring-2 ring-black/20'
                                                     : 'border-white/40 opacity-50 hover:opacity-80',
@@ -128,7 +128,7 @@ export function ImageGallery({
                                                 alt={`Thumb ${index + 1}`}
                                                 width={200}
                                                 height={200}
-                                                className="h-full w-full object-cover"
+                                                className="h-full w-full  object-cover"
                                             />
                                         </div>
                                     </CarouselItem>

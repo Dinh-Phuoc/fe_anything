@@ -10,6 +10,7 @@ import {
     CreatePostRequest,
     DeletePostCommentRequest,
     GetPostCommentsRequest,
+    GetRepliesByParentCommentIdRequest,
     ReactToPostRequest,
 } from './postInterface'
 import { ClientQuery } from '@/hooks/useClientQuery'
@@ -68,7 +69,15 @@ export class PostApi extends BaseApi {
         request: GetPostCommentsRequest,
     ): Promise<CursorPaginatedResponse<PostComment>> {
         return (await this.get(`/comments/${request.postId}`, {
-            params: request.query,
+            params: request.clientQuery,
+        })) as CursorPaginatedResponse<PostComment>
+    }
+
+    async getRepliesByParentCommentId(
+        request: GetRepliesByParentCommentIdRequest,
+    ): Promise<CursorPaginatedResponse<PostComment>> {
+        return (await this.get(`/comments/replies/${request.parentCommentId}`, {
+            params: request.clientQuery,
         })) as CursorPaginatedResponse<PostComment>
     }
 

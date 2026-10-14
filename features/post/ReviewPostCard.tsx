@@ -26,7 +26,7 @@ function ReviewPostCard({ post, classNames }: Props) {
     const [clientPost, setClientPost] = useState<Post>(post)
     const { mutate: reactToPost } = useReactToPost()
     const { mutate: bookmarkPost } = useBookmarkPost()
-    
+
     // Check if user is authenticated - use selector for reactivity
     const profile = useProfileStore((state) => state.profile)
     const isAuthenticated = !!profile
@@ -124,7 +124,7 @@ function ReviewPostCard({ post, classNames }: Props) {
         >
             {/* Track post view when visible for 1 second */}
             <PostViewTracker postId={post.id} enabled={isAuthenticated} />
-            
+
             <ProfileAvatar
                 avatarUrl={clientPost.author.avatarUrl}
                 userName={clientPost.author.userName}

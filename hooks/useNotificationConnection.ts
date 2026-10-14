@@ -3,7 +3,10 @@
 import { useEffect, useRef, useCallback } from 'react'
 import * as signalR from '@microsoft/signalr'
 import { useQueryClient } from '@tanstack/react-query'
-import type { NotificationDto } from '@/lib/api/notifications/notificationInterface'
+import type {
+    GroupedNotificationDto,
+    NotificationHubResponse,
+} from '@/lib/api/notifications/notificationInterface'
 import { notificationQueryKeys } from '@/lib/api/notifications/notificationQueryKey'
 import { config } from '@/configurations/config'
 import useProfileStore from '@/stores/useProfileStore'
@@ -17,41 +20,44 @@ export function useNotificationConnection() {
     const isConnectingRef = useRef(false)
 
     const addNotificationToCache = useCallback(
-        (notification: NotificationDto) => {
-            queryClient.setQueriesData(
-                { queryKey: notificationQueryKeys.list },
-                (old: any) => {
-                    if (!old?.pages || old.pages.length === 0) return old
+        (notification: NotificationHubResponse) => {
+            queryClient.setQueriesData({ queryKey: notificationQueryKeys.list }, (old: any) => {
+                if (!old?.pages || old.pages.length === 0) return old
 
-                    const firstPage = old.pages[0]
-                    const newGroup = {
-                        notifications: [notification],
-                        type: notification.type,
-                        metadata: notification.metadata,
-                        totalCount: 1,
-                        displayText: `${notification.actorUserName} đã tương tác bài viết của bạn`,
-                        primaryPostId: notification.metadata
-                            ? JSON.parse(notification.metadata).postId ?? ''
-                            : '',
-                        primaryCommentId: notification.metadata
-                            ? JSON.parse(notification.metadata).commentId
-                            : undefined,
-                        latestCreatedAt: notification.createdAt,
-                        isRead: notification.isRead,
-                    }
+                const firstPage = old.pages[0]
+                const newGroup: GroupedNotificationDto = {
+                    firstNotification: {
+                        id: notification.id,
+                        actorUserName: notification.actorUserName,
+                        actorAvatarUrl: notification.actorAvatarUrl,
+                    },
+                    notifications: [
+                        {
+                            id: notification.id,
+                            isRead: notification.isRead,
+                        },
+                    ],
+                    link: notification.link,
+                    latestCreatedAt: notification.createdAt,
+                    isRead: notification.isRead,
+                    type: notification.type,
+                    totalCount: 1,
+                    displayText: notification.displayText,
+                }
 
-                    return {
-                        ...old,
-                        pages: [
-                            {
-                                ...firstPage,
-                                data: [newGroup, ...firstPage.data],
-                            },
-                            ...old.pages.slice(1),
-                        ],
-                    }
-                },
-            )
+                const newData = {
+                    ...old,
+                    pages: [
+                        {
+                            ...firstPage,
+                            data: [newGroup, ...firstPage.data],
+                        },
+                        ...old.pages.slice(1),
+                    ],
+                }
+
+                return newData
+            })
 
             queryClient.invalidateQueries({ queryKey: notificationQueryKeys.unreadCount })
         },
@@ -84,8 +90,7 @@ export function useNotificationConnection() {
                 .configureLogging(signalR.LogLevel.Warning)
                 .build()
 
-            connection.on('NotificationReceived', (notification: NotificationDto) => {
-                console.log('📬 Received notification:', notification)
+            connection.on('NotificationReceived', (notification: NotificationHubResponse) => {
                 addNotificationToCache(notification)
             })
 

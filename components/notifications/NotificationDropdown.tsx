@@ -5,20 +5,18 @@ import {
     useMarkAsRead,
     useMarkAllAsRead,
 } from '@/lib/api/notifications/notificationQuery'
-import type { GroupedNotificationDto } from '@/lib/api/notifications/notificationInterface'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { type GroupedNotificationDto } from '@/lib/api/notifications/notificationInterface'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { BiCheckDouble, BiLoader } from 'react-icons/bi'
 import { useRouter } from 'next/navigation'
 import dayjs from 'dayjs'
-import relativeTime from 'dayjs/plugin/relativeTime'
 import 'dayjs/locale/vi'
 import EmptyData from '../EmptyData'
 import useClientQuery from '@/hooks/useClientQuery'
-
-dayjs.extend(relativeTime)
-dayjs.locale('vi')
+import { getTimeAgo } from '@/lib/utils/dateCoverter'
+import ProfileAvatar from '@/features/auth/components/ProfileAvatar'
+import DOMPurify from 'dompurify'
 
 interface NotificationDropdownProps {
     open: boolean
@@ -33,60 +31,39 @@ interface NotificationItemProps {
 
 function NotificationItem({ group, onRead }: NotificationItemProps) {
     const router = useRouter()
-    const firstNotification = group.notifications[0]
 
     const handleClick = () => {
-        if (!firstNotification.isRead) {
-            onRead(firstNotification.id)
+        if (!group.isRead) {
+            onRead(group.firstNotification.id)
         }
-        router.push(`/post/${group.primaryPostId}`)
+
+        router.push(group.link)
     }
 
-    // Get actor avatars (up to 3)
-    const avatars = group.notifications.slice(0, 3)
-
+    const safeHtml = DOMPurify.sanitize(group.displayText)
     return (
         <button
             onClick={handleClick}
-            className={`flex w-full items-start gap-3 p-3 text-left transition-colors hover:bg-accent ${
+            className={`flex cursor-pointer w-full items-start gap-3 p-3 text-left transition-colors hover:bg-accent ${
                 !group.isRead ? 'bg-blue-50/50' : ''
             }`}
         >
             {/* Avatar stack */}
             <div className="relative flex-shrink-0">
-                {avatars.length === 1 ? (
-                    <Avatar size="sm">
-                        <AvatarImage src={firstNotification.actorAvatarUrl} />
-                        <AvatarFallback>
-                            {firstNotification.actorUserName.charAt(0).toUpperCase()}
-                        </AvatarFallback>
-                    </Avatar>
-                ) : (
-                    <div className="relative flex -space-x-2">
-                        {avatars.map((n) => (
-                            <Avatar key={n.id} size="sm" className="ring-2 ring-background">
-                                <AvatarImage src={n.actorAvatarUrl} />
-                                <AvatarFallback className="text-xs">
-                                    {n.actorUserName.charAt(0).toUpperCase()}
-                                </AvatarFallback>
-                            </Avatar>
-                        ))}
-                        {group.totalCount > 3 && (
-                            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-200 text-xs font-medium ring-2 ring-background">
-                                +{group.totalCount - 3}
-                            </div>
-                        )}
-                    </div>
-                )}
+                <ProfileAvatar
+                    avatarUrl={group.firstNotification.actorAvatarUrl}
+                    userName={group.firstNotification.actorUserName}
+                    onlyAvatar
+                />
             </div>
 
             {/* Content */}
             <div className="flex-1 space-y-1">
                 <p className="text-sm">
-                    <span className="font-medium">{group.displayText}</span>
+                    <span className="font-medium" dangerouslySetInnerHTML={{ __html: safeHtml }} />
                 </p>
                 <p className="text-xs text-muted-foreground">
-                    {dayjs(group.latestCreatedAt).fromNow()}
+                    {getTimeAgo(dayjs(group.latestCreatedAt))}
                 </p>
             </div>
 
@@ -96,17 +73,12 @@ function NotificationItem({ group, onRead }: NotificationItemProps) {
     )
 }
 
-export function NotificationDropdown({ open, onOpenChange, children }: NotificationDropdownProps) {
-    const router = useRouter()
+export function NotificationDropdown({ open, children }: NotificationDropdownProps) {
     const { clientQuery } = useClientQuery()
     const { data, isLoading, error, fetchNextPage, hasNextPage, isFetchingNextPage } =
         useGetNotifications(clientQuery)
     const markAsRead = useMarkAsRead()
     const markAllAsRead = useMarkAllAsRead()
-
-    const handleOpenChange = (newOpen: boolean) => {
-        onOpenChange(newOpen)
-    }
 
     const handleMarkAsRead = (notificationId: string) => {
         markAsRead.mutate(notificationId)
@@ -153,7 +125,10 @@ export function NotificationDropdown({ open, onOpenChange, children }: Notificat
                     </div>
 
                     {/* Content */}
-                    <div className="max-h-96 overflow-y-auto" onScroll={handleScroll}>
+                    <div
+                        className="max-h-96 overflow-y-auto scrollbar-thin scrollbar-thumb-black/20"
+                        onScroll={handleScroll}
+                    >
                         {isLoading ? (
                             <div className="flex items-center justify-center p-8">
                                 <BiLoader className="size-6 animate-spin text-muted-foreground" />
@@ -166,7 +141,7 @@ export function NotificationDropdown({ open, onOpenChange, children }: Notificat
                             <div className="divide-y">
                                 {allGroups.map((group) => (
                                     <NotificationItem
-                                        key={group.notifications[0].id}
+                                        key={group.firstNotification.id}
                                         group={group}
                                         onRead={handleMarkAsRead}
                                     />

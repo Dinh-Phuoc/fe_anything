@@ -32,5 +32,10 @@ export interface DeletePostCommentRequest {
 
 export interface GetPostCommentsRequest {
     postId: string
-    query?: ClientQuery
+    clientQuery?: ClientQuery
+}
+
+export interface GetRepliesByParentCommentIdRequest {
+    parentCommentId: string
+    clientQuery?: ClientQuery
 }

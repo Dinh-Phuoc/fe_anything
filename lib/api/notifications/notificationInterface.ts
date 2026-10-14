@@ -22,50 +22,42 @@ export interface DislikePostMetadata extends INotificationMetadata {
 }
 
 // DTO for individual notification
+// DTO for marking read (minimal payload)
 export interface NotificationDto {
     id: string
+    isRead: boolean
+}
+
+export interface NotificationHubResponse {
+    id: string
+    actorAvatarUrl: string | null
     actorUserId: string
     actorUserName: string
-    actorAvatarUrl?: string
-    type: NotificationType
-    metadata?: string
-    isRead: boolean
     createdAt: string
+    displayText: string
+    isRead: boolean
+    link: string
+    metadata: string
+    type: NotificationType
+}
+
+// First notification info for display
+export interface FirstNotificationInfo {
+    id: string
+    actorUserName: string
+    actorAvatarUrl?: string
 }
 
 // Grouped notification
 export interface GroupedNotificationDto {
+    firstNotification: FirstNotificationInfo
     notifications: NotificationDto[]
     type: NotificationType
-    metadata?: string
     totalCount: number
     displayText: string
-    primaryPostId: string
-    primaryCommentId?: string
+    link: string
     latestCreatedAt: string
     isRead: boolean
-}
-
-// Cursor pagination meta (optional nextCursor)
-export interface NotificationCursorPaginationMeta {
-    nextCursor?: string
-    hasNext: boolean
-}
-
-// Cursor paginated response
-export interface CursorPaginatedNotificationsResponse {
-    data: GroupedNotificationDto[]
-    cursorPagination: NotificationCursorPaginationMeta
-}
-
-// Backend API response wrapper
-export interface NotificationApiResponse<T> {
-    statusCode: number
-    message: string
-    success: boolean
-    data: T
-    error?: string | null
-    errors?: string[] | null
 }
 
 // Parse metadata helpers

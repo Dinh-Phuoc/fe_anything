@@ -176,16 +176,18 @@ export default function AddLinkDialog({ open, onOpenChange, onConfirm }: AddLink
                             </Select>
 
                             {/* Remove */}
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                onClick={() => removeRow(row.id)}
-                                className="shrink-0 size-8 text-muted-foreground hover:text-destructive"
-                                aria-label="Xóa liên kết"
-                            >
-                                ✕
-                            </Button>
+                            {rows.length > 1 && (
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    onClick={() => removeRow(row.id)}
+                                    className="shrink-0 size-8 text-muted-foreground hover:text-destructive"
+                                    aria-label="Xóa liên kết"
+                                >
+                                    ✕
+                                </Button>
+                            )}
                         </div>
                     ))}
 
@@ -203,7 +205,7 @@ export default function AddLinkDialog({ open, onOpenChange, onConfirm }: AddLink
                     </button>
                 </div>
 
-                <DialogFooter className="gap-2 sm:gap-0">
+                <DialogFooter className="gap-2">
                     <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
                         Huỷ
                     </Button>

@@ -6,9 +6,8 @@ import { CustomQueryClientProvider } from '@/lib/api/CustomQueryClientProvider'
 import CsrfTokenProvider from '@/components/layout/CsrfTokenProvider'
 import { Toaster } from '@/components/ui/toast'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import { TourProvider } from '@/components/ui/tour'
+import TourProviderWrapper from '@/components/providers/TourProviderWrapper'
 import { NotificationProvider } from '@/components/providers/NotificationProvider'
-import { tours } from '@/interfaces/tourContext'
 
 const geist = Geist({ subsets: ['latin'], variable: '--font-sans' })
 
@@ -32,11 +31,11 @@ export default function RootLayout({
                 <CustomQueryClientProvider>
                     <CsrfTokenProvider>
                         <NotificationProvider>
-                            <TourProvider tours={tours}>
+                            <TourProviderWrapper>
                                 <TooltipProvider>
                                     <ThemeProvider>{children}</ThemeProvider>
                                 </TooltipProvider>
-                            </TourProvider>
+                            </TourProviderWrapper>
                         </NotificationProvider>
                         <Toaster />
                     </CsrfTokenProvider>

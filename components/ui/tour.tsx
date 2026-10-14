@@ -1,37 +1,27 @@
-"use client"
+'use client'
 
-import type { Content } from "@radix-ui/react-popover"
-import { XIcon } from "lucide-react"
-import Link from "next/link"
-import * as React from "react"
-import { createPortal } from "react-dom"
+import type { Content } from '@radix-ui/react-popover'
+import Link from 'next/link'
+import * as React from 'react'
+import { createPortal } from 'react-dom'
 
-import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
-import {
-    Card,
-    CardAction,
-    CardContent,
-    CardDescription,
-    CardFooter,
-    CardHeader,
-    CardTitle,
-} from "@/components/ui/card"
-import {
-    Popover,
-    PopoverAnchor,
-    PopoverContent,
-} from "@/components/ui/popover"
+import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
+import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover'
 
-const TourContext = React.createContext<{
+interface TourContextValue {
     start: (tourId: string) => void
     close: () => void
-} | null>(null)
+    onComplete?: (tourId: string) => void
+}
+
+const TourContext = React.createContext<TourContextValue | null>(null)
 
 function useTour() {
     const context = React.useContext(TourContext)
     if (!context) {
-        throw new Error("useTour must be used within a TourProvider")
+        throw new Error('useTour must be used within a TourProvider')
     }
     return context
 }
@@ -44,10 +34,10 @@ interface Step {
     previousRoute?: string
     nextLabel?: React.ReactNode
     previousLabel?: React.ReactNode
-    side?: React.ComponentProps<typeof Content>["side"]
-    sideOffset?: React.ComponentProps<typeof Content>["sideOffset"]
-    align?: React.ComponentProps<typeof Content>["align"]
-    alignOffset?: React.ComponentProps<typeof Content>["alignOffset"]
+    side?: React.ComponentProps<typeof Content>['side']
+    sideOffset?: React.ComponentProps<typeof Content>['sideOffset']
+    align?: React.ComponentProps<typeof Content>['align']
+    alignOffset?: React.ComponentProps<typeof Content>['alignOffset']
     className?: string
 }
 
@@ -56,13 +46,13 @@ interface Tour {
     steps: Step[]
 }
 
-function TourProvider({
-    tours,
-    children,
-}: {
+interface TourProviderProps {
     tours: Tour[]
     children: React.ReactNode
-}) {
+    onTourComplete?: (tourId: string) => void
+}
+
+function TourProvider({ tours, children, onTourComplete }: TourProviderProps) {
     const [isOpen, setIsOpen] = React.useState(false)
     const [activeTourId, setActiveTourId] = React.useState<string | null>(null)
     const [currentStepIndex, setCurrentStepIndex] = React.useState(0)
@@ -70,10 +60,17 @@ function TourProvider({
     const activeTour = tours.find((tour) => tour.id === activeTourId)
     const steps = activeTour?.steps || []
 
+    const handleComplete = React.useCallback(() => {
+        if (activeTourId && onTourComplete) {
+            onTourComplete(activeTourId)
+        }
+    }, [activeTourId, onTourComplete])
+
     function next() {
         if (currentStepIndex < steps.length - 1) {
             setCurrentStepIndex((prev) => prev + 1)
         } else {
+            handleComplete()
             setIsOpen(false)
             setCurrentStepIndex(0)
             setActiveTourId(null)
@@ -87,6 +84,7 @@ function TourProvider({
     }
 
     function close() {
+        handleComplete()
         setIsOpen(false)
         setCurrentStepIndex(0)
         setActiveTourId(null)
@@ -99,11 +97,7 @@ function TourProvider({
                 setActiveTourId(tourId)
                 setIsOpen(true)
                 setCurrentStepIndex(0)
-            } else {
-                console.error(`Tour with id '${tourId}' has no steps.`)
             }
-        } else {
-            console.error(`Tour with id '${tourId}' not found.`)
         }
     }
 
@@ -112,7 +106,8 @@ function TourProvider({
             value={{
                 start,
                 close,
-            }}>
+            }}
+        >
             {children}
             {isOpen && activeTour && steps.length > 0 && (
                 <TourOverlay
@@ -143,17 +138,13 @@ function TourOverlay({
     onPrevious: () => void
     onClose: () => void
 }) {
-    const [targets, setTargets] = React.useState<
-        { rect: DOMRect; radius: number }[]
-    >([])
+    const [targets, setTargets] = React.useState<{ rect: DOMRect; radius: number }[]>([])
 
     React.useEffect(() => {
         let needsScroll = true
 
         function updatePosition() {
-            const elements = document.querySelectorAll(
-                `[data-tour-step-id*='${step.id}']`
-            )
+            const elements = document.querySelectorAll(`[data-tour-step-id*='${step.id}']`)
 
             if (elements.length > 0) {
                 const validElements: {
@@ -196,14 +187,12 @@ function TourOverlay({
                     })
                 })
 
-                setTargets(
-                    validElements.map(({ rect, radius }) => ({ rect, radius }))
-                )
+                setTargets(validElements.map(({ rect, radius }) => ({ rect, radius })))
 
                 if (validElements.length > 0 && needsScroll) {
                     validElements[0].element.scrollIntoView({
-                        behavior: "smooth",
-                        block: "center",
+                        behavior: 'smooth',
+                        block: 'center',
                     })
                     needsScroll = false
                 }
@@ -215,8 +204,8 @@ function TourOverlay({
         updatePosition()
         const handleResizeOrScroll = () => updatePosition()
 
-        window.addEventListener("resize", handleResizeOrScroll)
-        window.addEventListener("scroll", handleResizeOrScroll, true)
+        window.addEventListener('resize', handleResizeOrScroll)
+        window.addEventListener('scroll', handleResizeOrScroll, true)
 
         const observer = new MutationObserver(() => updatePosition())
         observer.observe(document.body, {
@@ -229,17 +218,17 @@ function TourOverlay({
         resizeObserver.observe(document.body)
 
         return () => {
-            window.removeEventListener("resize", handleResizeOrScroll)
-            window.removeEventListener("scroll", handleResizeOrScroll, true)
+            window.removeEventListener('resize', handleResizeOrScroll)
+            window.removeEventListener('scroll', handleResizeOrScroll, true)
             observer.disconnect()
             resizeObserver.disconnect()
         }
     }, [step])
 
     React.useEffect(() => {
-        document.body.style.overflow = "hidden"
+        document.body.style.overflow = 'hidden'
         return () => {
-            document.body.style.overflow = ""
+            document.body.style.overflow = ''
         }
     }, [])
 
@@ -251,13 +240,7 @@ function TourOverlay({
             <svg className="absolute inset-0 size-full">
                 <defs>
                     <mask id="tour-mask">
-                        <rect
-                            x="0"
-                            y="0"
-                            width="100%"
-                            height="100%"
-                            fill="white"
-                        />
+                        <rect x="0" y="0" width="100%" height="100%" fill="white" />
                         {targets.map((target, i) => (
                             <rect
                                 key={i}
@@ -312,70 +295,55 @@ function TourOverlay({
                         }}
                     />
                     <PopoverContent
-                        className={cn("px-0", step.className)}
+                        className={cn('px-0', step.className)}
                         side={step.side}
                         sideOffset={step.sideOffset}
                         align={step.align}
                         alignOffset={step.alignOffset}
                         onOpenAutoFocus={(e) => e.preventDefault()}
                         onCloseAutoFocus={(e) => e.preventDefault()}
-                        asChild>
+                        asChild
+                    >
                         <Card>
-                            <CardHeader>
+                            <CardHeader className="flex items-center justify-between">
                                 <CardTitle>{step.title}</CardTitle>
-                                <CardDescription>
-                                    Step {currentStepIndex + 1} of {totalSteps}
-                                </CardDescription>
-                                <CardAction>
-                                    <Button
-                                        variant="ghost"
-                                        size="icon"
-                                        onClick={onClose}>
-                                        <XIcon />
-                                    </Button>
-                                </CardAction>
+                                <Button
+                                    variant="ghost"
+                                    className="text-muted-foreground"
+                                    onClick={onClose}
+                                >
+                                    Bỏ qua
+                                </Button>
                             </CardHeader>
                             <CardContent>{step.content}</CardContent>
                             <CardFooter className="justify-between">
                                 {currentStepIndex > 0 &&
                                     (step.previousRoute ? (
-                                        <Button
-                                            variant="outline"
-                                            onClick={onPrevious}
-                                            asChild>
+                                        <Button variant="outline" onClick={onPrevious} asChild>
                                             <Link href={step.previousRoute}>
-                                                {step.previousLabel ??
-                                                    "Previous"}
+                                                {step.previousLabel ?? 'Trước'}
                                             </Link>
                                         </Button>
                                     ) : (
-                                        <Button
-                                            variant="outline"
-                                            onClick={onPrevious}>
-                                            {step.previousLabel ?? "Previous"}
+                                        <Button variant="outline" onClick={onPrevious}>
+                                            {step.previousLabel ?? 'Trước'}
                                         </Button>
                                     ))}
                                 {step.nextRoute ? (
-                                    <Button
-                                        className="ml-auto"
-                                        onClick={onNext}
-                                        asChild>
+                                    <Button className="ml-auto" onClick={onNext} asChild>
                                         <Link href={step.nextRoute}>
                                             {step.nextLabel ??
-                                                (currentStepIndex ===
-                                                totalSteps - 1
-                                                    ? "Finish"
-                                                    : "Next")}
+                                                (currentStepIndex === totalSteps - 1
+                                                    ? 'Hoàn thành'
+                                                    : 'Tiếp theo')}
                                         </Link>
                                     </Button>
                                 ) : (
-                                    <Button
-                                        className="ml-auto"
-                                        onClick={onNext}>
+                                    <Button className="ml-auto" onClick={onNext}>
                                         {step.nextLabel ??
                                             (currentStepIndex === totalSteps - 1
-                                                ? "Finish"
-                                                : "Next")}
+                                                ? 'Hoàn thành'
+                                                : 'Tiếp theo')}
                                     </Button>
                                 )}
                             </CardFooter>
@@ -384,7 +352,7 @@ function TourOverlay({
                 </Popover>
             )}
         </div>,
-        document.body
+        document.body,
     )
 }
 

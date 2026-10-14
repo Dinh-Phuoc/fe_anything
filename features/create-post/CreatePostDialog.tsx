@@ -1,6 +1,6 @@
 'use client'
 
-import { Fragment, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -34,12 +34,13 @@ import { Tooltip } from '@/components/ui/tooltip'
 import { Field, FieldGroup } from '@/components/ui/field'
 import { SelectedImagesPreview } from './components/SelectedImagesPreview'
 import { LinkPreview } from './components/LinkPreview'
-import { CreatePostStep } from '@/interfaces/tourContext'
+import { CreatePostStep, TourName } from '@/interfaces/tourContext'
 import { useTour } from '@/components/ui/tour'
 import { CreatePostRequest } from '@/lib/api/post/postInterface'
 import { useUploadMultiple } from '@/lib/api/uploads/uploadQuery'
 import { ApiErrorResponse } from '@/interfaces/responseInterfaces'
 import { Switch } from '@/components/ui/switch'
+import { useGetTourSettings } from '@/lib/api/user-settings/userSettingsQuery'
 
 const createPostSchema = z
     .object({
@@ -90,6 +91,9 @@ export default function CreatePostDialog({ open, onOpenChange }: CreatePostDialo
     const fileInputRef = useRef<HTMLInputElement>(null)
     const tour = useTour()
 
+    // Fetch tour settings to check if user has completed the tour
+    const { data: tourSettingsData } = useGetTourSettings()
+
     const {
         register,
         control,
@@ -110,9 +114,26 @@ export default function CreatePostDialog({ open, onOpenChange }: CreatePostDialo
     const isRateMode = watch('isRateMode')
     const isSubmitDisabled = watch('content') === '' || (isRateMode && watch('rating') === 0)
 
-    // useEffect(() => {
-    //     tour.start(TourName.CREATE_POST)
-    // }, [])
+    const tourStartedRef = useRef(false)
+
+    // Start tour when dialog opens and user hasn't completed the create post tour
+    useEffect(() => {
+        if (open && tourSettingsData?.data && !tourSettingsData.data.hasCompletedCreatePostTour && !tourStartedRef.current) {
+            tourStartedRef.current = true
+            tour.start(TourName.CREATE_POST)
+        }
+        // Reset the ref when dialog closes (so tour can start again next time)
+        if (!open) {
+            tourStartedRef.current = false
+        }
+    }, [open, tourSettingsData?.data, tour])
+
+    // Reset tour started ref when tour completes or closes
+    useEffect(() => {
+        if (!open) {
+            tourStartedRef.current = false
+        }
+    }, [open])
 
     const createPostMutation = useCreatePost()
 
@@ -224,7 +245,7 @@ export default function CreatePostDialog({ open, onOpenChange }: CreatePostDialo
                         {/* Header */}
                         <DialogHeader className="shrink-0 border-b pb-2">
                             <DialogTitle className="flex items-center justify-center gap-2">
-                                <span className="text-center font-semibold ">
+                                <span className="text-center font-semibold">
                                     {isRateMode ? 'Tạo bài đánh giá' : 'Tạo bài hỏi đáp'}
                                 </span>
                                 <Controller
@@ -233,6 +254,7 @@ export default function CreatePostDialog({ open, onOpenChange }: CreatePostDialo
                                     render={({ field }) => (
                                         <Switch
                                             id="rate-mode"
+                                            data-tour-step-id={CreatePostStep.STEP_1}
                                             checked={field.value}
                                             onCheckedChange={(checked) => {
                                                 if (!checked) {
@@ -260,7 +282,7 @@ export default function CreatePostDialog({ open, onOpenChange }: CreatePostDialo
                                                 <div className="flex flex-col justify-start">
                                                     <span
                                                         className="flex items-center gap-1 text-xs text-muted-foreground"
-                                                        data-tour-step-id={CreatePostStep.STEP_1}
+                                                        data-tour-step-id={CreatePostStep.STEP_2}
                                                     >
                                                         <p className="shrink-0">Đánh giá: </p>
                                                         <Field className="flex flex-col items-center gap-2">
@@ -287,10 +309,7 @@ export default function CreatePostDialog({ open, onOpenChange }: CreatePostDialo
                                                     )}
                                                 </div>
                                             ) : (
-                                                <span
-                                                    className="flex items-center gap-1 text-xs text-muted-foreground"
-                                                    data-tour-step-id={CreatePostStep.STEP_1}
-                                                >
+                                                <span className="flex items-center gap-1 text-xs text-muted-foreground">
                                                     <p className="shrink-0">Hỏi đáp</p>
                                                 </span>
                                             )
@@ -304,7 +323,7 @@ export default function CreatePostDialog({ open, onOpenChange }: CreatePostDialo
                                 </div>
 
                                 {/* Content */}
-                                <Field data-tour-step-id={CreatePostStep.STEP_2}>
+                                <Field data-tour-step-id={CreatePostStep.STEP_3}>
                                     <Textarea
                                         id="content"
                                         placeholder="Trải nghiệm của bạn như thế nào?"
@@ -357,7 +376,7 @@ export default function CreatePostDialog({ open, onOpenChange }: CreatePostDialo
                             <Card className="p-1 mb-2 rounded-[10px] h-9">
                                 <CardContent
                                     className="flex items-center justify-between"
-                                    data-tour-step-id={CreatePostStep.STEP_3}
+                                    data-tour-step-id={CreatePostStep.STEP_4}
                                 >
                                     <p className="text-sm font-medium">Thêm thông tin</p>
                                     <div className="flex items-center gap-1">
@@ -371,7 +390,7 @@ export default function CreatePostDialog({ open, onOpenChange }: CreatePostDialo
                                             contentProps={{ side: 'bottom' }}
                                         >
                                             <Button
-                                                data-tour-step-id={CreatePostStep.STEP_4}
+                                                data-tour-step-id={CreatePostStep.STEP_5}
                                                 type="button"
                                                 variant="ghost"
                                                 size="icon"
@@ -388,7 +407,7 @@ export default function CreatePostDialog({ open, onOpenChange }: CreatePostDialo
                                             contentProps={{ side: 'bottom' }}
                                         >
                                             <Button
-                                                data-tour-step-id={CreatePostStep.STEP_5}
+                                                data-tour-step-id={CreatePostStep.STEP_6}
                                                 type="button"
                                                 variant="ghost"
                                                 size="icon"
@@ -399,6 +418,13 @@ export default function CreatePostDialog({ open, onOpenChange }: CreatePostDialo
                                                 <FaLink className="size-5 text-blue-600" />
                                             </Button>
                                         </Tooltip>
+
+                                        {/* Modal thêm link */}
+                                        <AddLinkDialog
+                                            open={linkDialogOpen}
+                                            onOpenChange={setLinkDialogOpen}
+                                            onConfirm={handleConfirmLinks}
+                                        />
                                     </div>
                                 </CardContent>
                             </Card>
@@ -410,7 +436,7 @@ export default function CreatePostDialog({ open, onOpenChange }: CreatePostDialo
                                 aria-disabled={isPending || isSubmitDisabled}
                                 aria-label="Đăng bài đánh giá"
                                 size="lg"
-                                data-tour-step-id={CreatePostStep.STEP_6}
+                                data-tour-step-id={CreatePostStep.STEP_7}
                             >
                                 {isPending && <Spinner className="size-4" />}
                                 {isUploading
@@ -423,13 +449,6 @@ export default function CreatePostDialog({ open, onOpenChange }: CreatePostDialo
                     </DialogContent>
                 </form>
             </Dialog>
-
-            {/* Modal thêm link */}
-            <AddLinkDialog
-                open={linkDialogOpen}
-                onOpenChange={setLinkDialogOpen}
-                onConfirm={handleConfirmLinks}
-            />
         </Fragment>
     )
 }

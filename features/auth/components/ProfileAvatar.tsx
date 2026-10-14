@@ -6,6 +6,7 @@ import { FaRegUser } from 'react-icons/fa'
 
 interface ProfileAvatarProps extends ComponentProps<typeof Button> {
     avatarUrl: string
+    sizeAvatar?: 'sm' | 'md' | 'lg'
     userName: string
     onlyAvatar?: boolean
     rootClassName?: string
@@ -18,6 +19,7 @@ interface ProfileAvatarProps extends ComponentProps<typeof Button> {
 function ProfileAvatar({
     userName,
     avatarUrl,
+    sizeAvatar = 'md',
     onlyAvatar = false,
     extra,
     afterName,
@@ -25,9 +27,16 @@ function ProfileAvatar({
     avatarClassName,
     extraClassName,
 }: ProfileAvatarProps) {
+    const sizeClassName = {
+        sm: 'h-6 w-6',
+        md: 'h-8 w-8',
+        lg: 'h-12 w-12',
+    }
     return (
         <div className={cn('flex gap-2 items-center', rootClassName)}>
-            <Avatar className={cn('h-10 w-10 rounded-full shrink-0', avatarClassName)}>
+            <Avatar
+                className={cn(sizeClassName[sizeAvatar], 'rounded-full shrink-0', avatarClassName)}
+            >
                 <AvatarImage src={avatarUrl} alt={userName} />
                 <AvatarFallback>
                     <FaRegUser className="size-5" />
@@ -38,7 +47,7 @@ function ProfileAvatar({
                     <div className="flex items-baseline gap-2">
                         <p
                             className={cn(
-                                'text-sm font-semibold text-black truncate max-w-[200px]',
+                                'text-sm font-semibold text-black truncate max-w-42 sm:max-w-[200px]',
                             )}
                         >
                             {userName}

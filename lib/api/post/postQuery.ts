@@ -20,11 +20,13 @@ import {
     CreatePostCommentRequest,
     CreatePostRequest,
     GetPostCommentsRequest,
+    GetRepliesByParentCommentIdRequest,
     ReactToPostRequest,
 } from './postInterface'
 import { ClientQuery } from '@/hooks/useClientQuery'
 import { Post, PostComment } from '@/features/create-post/postInterface'
 import useProfileStore from '@/stores/useProfileStore'
+import queryString from 'query-string'
 
 // Posts queries
 export const useCreatePost = (options?: UseMutationOpts) => {
@@ -109,8 +111,42 @@ export const useGetCommentsByPostId = (
         queryFn: ({ pageParam }) =>
             postApi.getCommentsByPostId({
                 postId: request.postId,
-                query: {
-                    ...request.query,
+                clientQuery: {
+                    ...request.clientQuery,
+                    cursor: pageParam,
+                },
+            } as GetPostCommentsRequest),
+        getNextPageParam: (lastPage) =>
+            lastPage.cursorPagination.hasNext ? lastPage.cursorPagination.nextCursor : undefined,
+        ...options,
+    })
+}
+
+export const useGetRepliesByParentCommentId = (
+    request: GetRepliesByParentCommentIdRequest,
+    options?: UseInfiniteQueryOpts,
+) => {
+    const parserQuery =
+        typeof request.clientQuery.query === 'object'
+            ? queryString.stringify(request.clientQuery?.query || {})
+            : request.clientQuery?.query
+
+    const queryKey = postQueryKeys.repliesByParentCommentId(request.parentCommentId, parserQuery)
+
+    return useInfiniteQuery<
+        CursorPaginatedResponse<PostComment>,
+        ApiErrorResponse,
+        InfiniteData<CursorPaginatedResponse<PostComment>, string | null>,
+        ReturnType<typeof postQueryKeys.repliesByParentCommentId>,
+        string | null
+    >({
+        queryKey: queryKey,
+        initialPageParam: null,
+        queryFn: ({ pageParam }) =>
+            postApi.getRepliesByParentCommentId({
+                parentCommentId: request.parentCommentId,
+                clientQuery: {
+                    ...request.clientQuery,
                     cursor: pageParam,
                 },
             }),
@@ -124,7 +160,8 @@ interface CreateCommentContext {
     previousComment: InfiniteData<CursorPaginatedResponse<PostComment>>
     previousPost: ReadResponse<Post> | undefined
     tempId: string
-    queryKey: ReturnType<typeof postQueryKeys.commentsByPostId>
+    queryParentCommentKey: ReturnType<typeof postQueryKeys.commentsByPostId>
+    queryReplyCommentKey: ReturnType<typeof postQueryKeys.repliesByParentCommentId>
     postQueryKey: ReturnType<typeof postQueryKeys.postById>
 }
 
@@ -141,16 +178,30 @@ export function useCreateComment() {
         mutationFn: (payload: CreatePostCommentRequest) => postApi.createPostComment(payload),
 
         onMutate: async (payload) => {
-            const queryKey = postQueryKeys.commentsByPostId(payload.postId)
+            // Kiểm tra xem comment có phải là reply comment không
+            const isReplyComment = !!payload.parentCommentId
+
+            // Lấy query key tương ứng
+            const queryReplyCommentKey = isReplyComment
+                ? postQueryKeys.repliesByParentCommentId(payload.parentCommentId)
+                : null
+
+            const queryParentCommentKey = postQueryKeys.commentsByPostId(payload.postId)
+
+            // Lấy query key của post
             const postQueryKey = postQueryKeys.postById(payload.postId)
 
-            await queryClient.cancelQueries({ queryKey })
+            // Hủy query cancel nếu là reply comment
+            if (isReplyComment) {
+                await queryClient.cancelQueries({ queryKey: queryReplyCommentKey })
+            }
+            await queryClient.cancelQueries({ queryKey: queryParentCommentKey })
             await queryClient.cancelQueries({ queryKey: postQueryKey })
 
             const previousPost = queryClient.getQueryData<ReadResponse<Post>>(postQueryKey)
             const previousComment =
                 queryClient.getQueryData<InfiniteData<CursorPaginatedResponse<PostComment>>>(
-                    queryKey,
+                    queryParentCommentKey,
                 )
 
             const tempId = `temp-${crypto.randomUUID()}`
@@ -160,6 +211,7 @@ export function useCreateComment() {
                 rating: payload.rating,
                 createdAt: new Date(),
                 replyCount: 0,
+                postId: payload.postId,
                 status: 'pending',
                 author: {
                     id: useProfileStore.getState().profile!.id,
@@ -167,24 +219,74 @@ export function useCreateComment() {
                     avatarUrl: useProfileStore.getState().profile!.avatarUrl,
                 },
                 likeCount: 0,
+                ...(isReplyComment ? { parentCommentId: payload.parentCommentId } : {}),
             }
 
-            queryClient.setQueryData(
-                queryKey,
-                (old: InfiniteData<CursorPaginatedResponse<PostComment>> | undefined) => {
-                    if (!old) return old
+            if (isReplyComment) {
+                // 1. Thêm reply vào cache danh sách replies
+                queryClient.setQueriesData<
+                    InfiniteData<CursorPaginatedResponse<PostComment>, string | null>
+                >({ queryKey: queryReplyCommentKey }, (old) => {
+                    if (!old || old.pages.length === 0) return old
+
+                    const lastPageIndex = old.pages.length - 1
+
                     return {
                         ...old,
                         pages: [
+                            ...old.pages.slice(0, lastPageIndex),
                             {
-                                ...old.pages[0],
-                                data: [optimisticComment, ...old.pages[0].data],
+                                ...old.pages[lastPageIndex],
+                                data: [...old.pages[lastPageIndex].data, optimisticComment],
                             },
-                            ...old.pages.slice(1),
                         ],
                     }
-                },
-            )
+                })
+
+                // 2. Tăng replyCount của comment cha trong cache danh sách comments
+                queryClient.setQueriesData<
+                    InfiniteData<CursorPaginatedResponse<PostComment>, string | null>
+                >({ queryKey: queryParentCommentKey }, (old) => {
+                    if (!old) return old
+
+                    return {
+                        ...old,
+                        pages: old.pages.map((page) => ({
+                            ...page,
+                            data: page.data.map((comment) =>
+                                comment.id === payload.parentCommentId
+                                    ? {
+                                          ...comment,
+                                          replyCount: comment.replyCount + 1,
+                                      }
+                                    : comment,
+                            ),
+                        })),
+                    }
+                })
+            } else {
+                queryClient.setQueriesData(
+                    { queryKey: queryParentCommentKey },
+                    (
+                        old:
+                            | InfiniteData<CursorPaginatedResponse<PostComment>, string | null>
+                            | undefined,
+                    ) => {
+                        if (!old || old.pages.length === 0) return old
+
+                        return {
+                            ...old,
+                            pages: [
+                                {
+                                    ...old.pages[0],
+                                    data: [optimisticComment, ...old.pages[0].data],
+                                },
+                                ...old.pages.slice(1),
+                            ],
+                        }
+                    },
+                )
+            }
 
             // Tăng commentCount ngay trên cache Post
             queryClient.setQueryData(postQueryKey, (old: ReadResponse<Post> | undefined) => {
@@ -195,12 +297,23 @@ export function useCreateComment() {
                 }
             })
 
-            return { previousComment, previousPost, tempId, queryKey, postQueryKey }
+            return {
+                previousComment,
+                previousPost,
+                tempId,
+                queryParentCommentKey,
+                queryReplyCommentKey,
+                postQueryKey,
+            }
         },
 
         onSuccess: (response, _payload, context) => {
+            const queryKey = context.queryReplyCommentKey
+                ? context.queryReplyCommentKey
+                : context.queryParentCommentKey
+
             queryClient.setQueryData(
-                context.queryKey,
+                queryKey,
                 (old: InfiniteData<CursorPaginatedResponse<PostComment>> | undefined) => {
                     if (!old) return old
                     return {
@@ -218,7 +331,7 @@ export function useCreateComment() {
 
         onError: (_err, _payload, context) => {
             if (context?.previousComment) {
-                queryClient.setQueryData(context.queryKey, context.previousComment)
+                queryClient.setQueryData(context.queryParentCommentKey, context.previousComment)
             }
 
             if (context?.previousPost) {
