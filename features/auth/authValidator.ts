@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-const MAX_LENGTH_USERNAME = 255
+const MAX_LENGTH_USERNAME = 20
 const MAX_LENGTH_PASSWORD = 255
 
 export const signInSchema = z.object({
@@ -17,10 +17,13 @@ export const signUpSchema = signInSchema
             .string()
             .trim()
             .min(6, 'Tên người dùng cần ít nhất 6 ký tự')
-            .max(MAX_LENGTH_USERNAME, 'Tên người dùng không được vượt quá 50 ký tự')
+            .max(
+                MAX_LENGTH_USERNAME,
+                `Tên người dùng không được vượt quá ${MAX_LENGTH_USERNAME} ký tự`,
+            )
             .regex(
-                /^[a-zA-Z0-9_.@]+$/,
-                'Tên người dùng chỉ được chứa chữ cái, số, dấu gạch dưới (_), dấu chấm (.) và @',
+                /^[a-zA-Z0-9_.]+$/,
+                'Tên người dùng chỉ được chứa chữ cái, số, dấu gạch dưới (_), dấu chấm (.)',
             ),
     })
     .extend({

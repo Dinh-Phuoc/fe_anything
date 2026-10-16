@@ -12,7 +12,6 @@ interface MainContentProps {
 }
 export default function NewsFeed({ queryOptions = {} }: MainContentProps) {
     const { clientQuery } = useClientQuery(queryOptions)
-
     const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
         useGetPostsInfinite(clientQuery)
 

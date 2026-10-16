@@ -47,12 +47,7 @@ type NormalCommentForm = z.infer<typeof normalCommentSchema>
 type ReplyForm = z.infer<typeof replySchema>
 type CommentFormData = NormalCommentForm | ReplyForm
 
-export const CreateComment = ({
-    postId,
-    replyState,
-    onReplyChange,
-    inputRef,
-}: CreateCommentProps) => {
+export const CreateComment = ({ postId, replyState, onReplyChange }: CreateCommentProps) => {
     const profile = useProfileStore((state) => state.profile)
     const { mutate: createComment } = useCreateComment()
 
@@ -188,9 +183,16 @@ export const CreateComment = ({
                         <InputGroupAddon align="block-end" className="pb-0 justify-between">
                             {!isReplyMode && (
                                 <Rating
-                                    rating={watch('rating' as keyof CommentFormData) as number}
+                                    rating={
+                                        watch(
+                                            'rating' as keyof CommentFormData,
+                                        ) as unknown as number
+                                    }
                                     onRatingChange={(rating) =>
-                                        setValue('rating' as keyof CommentFormData, rating)
+                                        setValue(
+                                            'rating' as keyof CommentFormData,
+                                            rating as unknown as string,
+                                        )
                                     }
                                     editable
                                 />

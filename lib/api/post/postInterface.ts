@@ -30,6 +30,11 @@ export interface DeletePostCommentRequest {
     commentId: string
 }
 
+export interface ReactToCommentRequest {
+    commentId: string
+    reactionType: number // 0=Like, 1=Dislike
+}
+
 export interface GetPostCommentsRequest {
     postId: string
     clientQuery?: ClientQuery

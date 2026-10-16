@@ -27,6 +27,7 @@ import {
     AlertTriangleIcon,
     MessagesSquareIcon,
     CheckIcon,
+    LucideChevronLeft,
 } from 'lucide-react'
 
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
@@ -59,6 +60,8 @@ import useClientQuery from '@/hooks/useClientQuery'
 import { useConversationStorage } from '@/features/rate-chat/hooks/useConversationStorage'
 import { FaPlus } from 'react-icons/fa'
 import { MessageAnimated } from '../MessageAnimeted'
+import { cn } from '@/lib/utils'
+import { useRouter } from 'next/navigation'
 
 interface ChatMessageDisplay {
     id: string
@@ -69,7 +72,11 @@ interface ChatMessageDisplay {
 
 const MAX_MESSAGES_PER_CONVERSATION = 10
 
-export function RateChat() {
+interface RateChatProps {
+    isMobile?: boolean
+}
+export function RateChat({ isMobile = false }: RateChatProps) {
+    const router = useRouter()
     // 1. Conversation đang chọn — đồng bộ với localStorage (xem useConversationStorage)
     const { conversationId: selectedConversationId, setConversationId: setSelectedConversationId } =
         useConversationStorage()
@@ -277,14 +284,30 @@ export function RateChat() {
     }, [messagesPages, activeConversation?.messageCount])
 
     return (
-        <div className="flex flex-col gap-4 w-full hidden lg:block sticky top-19">
+        <div className={cn('flex flex-col gap-4 w-full', !isMobile && 'sticky top-19')}>
             {/* ===== Card chính: khung chat ===== */}
-            <Card className="pb-3 pt-1 mx-auto h-140 w-full gap-0 max-h-120">
+            <Card
+                className={cn(
+                    'pb-3 pt-1 mx-auto h-140 w-full gap-0 max-h-120',
+                    isMobile && 'rounded-none max-h-full h-[100dvh]',
+                )}
+            >
                 <CardHeader
-                    className="border-b flex items-center justify-between gap-2 px-4"
+                    className={cn('border-b flex items-center justify-between px-4')}
                     style={{ paddingBlock: '8px' }}
                 >
-                    <Logo onlyMinimal className="w-8 h-8 p-0 shrink-0" />
+                    {isMobile ? (
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-8 px-0"
+                            onClick={() => router.back()}
+                        >
+                            <LucideChevronLeft className="size-7" />
+                        </Button>
+                    ) : (
+                        <Logo className="w-8 h-8 p-0 shrink-0" />
+                    )}
                     <DropdownMenu>
                         <DropdownMenuTrigger
                             render={
@@ -295,8 +318,7 @@ export function RateChat() {
                                 />
                             }
                         >
-                            <FaPlus className="size-3" />{' '}
-                            <span className="hidden lg:block">Đoạn chat mới</span>
+                            <FaPlus className="size-3" /> <span>Đoạn chat mới</span>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent
                             side="bottom"

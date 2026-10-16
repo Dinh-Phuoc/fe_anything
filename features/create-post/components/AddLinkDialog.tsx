@@ -22,6 +22,13 @@ import { toast } from '@/components/ui/toast'
 import { cn } from '@/lib/utils'
 
 import { LinkInterface, PostLinkType } from '../postInterface'
+import {
+    Drawer,
+    DrawerContent,
+    DrawerFooter,
+    DrawerHeader,
+    DrawerTitle,
+} from '@/components/ui/drawer'
 
 const POST_LINK_TYPE_LABELS: Record<PostLinkType, string> = {
     [PostLinkType.GoogleMaps]: 'Google Maps',
@@ -44,6 +51,7 @@ interface LinkRow {
 
 interface AddLinkDialogProps {
     open: boolean
+    isDialog?: boolean
     onOpenChange: (open: boolean) => void
     onConfirm: (links: LinkInterface[]) => void
 }
@@ -59,7 +67,12 @@ function makeLinkRow(type: PostLinkType = PostLinkType.GoogleMaps): LinkRow {
     }
 }
 
-export default function AddLinkDialog({ open, onOpenChange, onConfirm }: AddLinkDialogProps) {
+export default function AddLinkDialog({
+    open,
+    isDialog = true,
+    onOpenChange,
+    onConfirm,
+}: AddLinkDialogProps) {
     const [rows, setRows] = useState<LinkRow[]>([makeLinkRow()])
 
     const handleReset = () => {
@@ -135,14 +148,20 @@ export default function AddLinkDialog({ open, onOpenChange, onConfirm }: AddLink
         onOpenChange(false)
     }
 
-    return (
-        <Dialog open={open} onOpenChange={handleOpenChange}>
-            <DialogContent className="sm:max-w-lg">
-                <DialogHeader>
-                    <DialogTitle>Thêm liên kết</DialogTitle>
-                </DialogHeader>
+    const ParentComponent = isDialog ? Dialog : Drawer
+    const ContentComponent = isDialog ? DialogContent : DrawerContent
+    const HeaderComponent = isDialog ? DialogHeader : DrawerHeader
+    const TitleComponent = isDialog ? DialogTitle : DrawerTitle
+    const FooterComponent = isDialog ? DialogFooter : DrawerFooter
 
-                <div className="space-y-3">
+    return (
+        <ParentComponent open={open} onOpenChange={handleOpenChange}>
+            <ContentComponent className="sm:max-w-lg h-full">
+                <HeaderComponent>
+                    <TitleComponent>Thêm liên kết</TitleComponent>
+                </HeaderComponent>
+
+                <div className={cn('space-y-3', !isDialog && 'h-full overflow-y-auto px-3')}>
                     {rows.map((row) => (
                         <div key={row.id} className="flex items-start gap-2">
                             {/* URL */}
@@ -205,15 +224,15 @@ export default function AddLinkDialog({ open, onOpenChange, onConfirm }: AddLink
                     </button>
                 </div>
 
-                <DialogFooter className="gap-2">
+                <FooterComponent className="gap-2">
                     <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
                         Huỷ
                     </Button>
                     <Button type="button" onClick={handleConfirm}>
                         Xác nhận
                     </Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
+                </FooterComponent>
+            </ContentComponent>
+        </ParentComponent>
     )
 }

@@ -36,7 +36,7 @@ export function SignInForm({ onChangeModeAction, onLogin, isPending }: SignInFor
     return (
         <div className={signInRoot}>
             <form
-                className="mt-8 space-y-4"
+                className="sm:mt-6 space-y-4"
                 onSubmit={form.handleSubmit((values) => onLogin(values))}
                 noValidate
             >
@@ -70,7 +70,7 @@ export function SignInForm({ onChangeModeAction, onLogin, isPending }: SignInFor
                     <FieldError message={form.formState.errors.Password?.message} />
                 </div>
                 <div className="flex justify-between">
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                         Chưa có tài khoản?{' '}
                         <button
                             type="button"
@@ -80,7 +80,7 @@ export function SignInForm({ onChangeModeAction, onLogin, isPending }: SignInFor
                             Đăng ký
                         </button>
                     </p>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                         <button
                             type="button"
                             onClick={onChangeModeAction}

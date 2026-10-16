@@ -6,14 +6,26 @@ import ProfileAvatar from '../../auth/components/ProfileAvatar'
 import AuthRequired from '@/components/AuthRequired'
 import { useState } from 'react'
 import CreatePostDialog from '../../create-post/CreatePostDialog'
+import { useMediaQuery } from 'react-responsive'
+import { useRouter } from 'next/navigation'
 
 export function ReviewComposer() {
     const profile = useProfileStore((state) => state.profile)
+    const isMobile = useMediaQuery({ maxWidth: 768 })
     const [open, setOpen] = useState(false)
+    const router = useRouter()
+
+    const handleOpenChange = () => {
+        if (isMobile) {
+            router.push('/create')
+        } else {
+            setOpen(true)
+        }
+    }
 
     return (
         <>
-            <section className="sm:border-sand mb-2 sm:rounded-2xl sm:border bg-card p-3">
+            <section className="sm:border-sand mb-2 max-lg:mt-2 sm:rounded-2xl sm:border bg-card p-3">
                 <div className="flex gap-3 items-center h-11">
                     {profile && (
                         <ProfileAvatar
@@ -25,7 +37,7 @@ export function ReviewComposer() {
                     <div className="flex-1">
                         {/* Khi click nếu chưa đăng nhập thì redirect đến trang login,
                             nếu đã đăng nhập thì mở dialog tạo post. */}
-                        <AuthRequired onAction={() => setOpen(true)}>
+                        <AuthRequired onAction={handleOpenChange}>
                             {(handleClick) => (
                                 <Button
                                     variant="ghost"
@@ -40,7 +52,7 @@ export function ReviewComposer() {
                     </div>
                 </div>
             </section>
-            {open && <CreatePostDialog open={open} onOpenChange={setOpen} />}
+            {!isMobile && <CreatePostDialog open={open} onOpenChange={setOpen} />}
         </>
     )
 }

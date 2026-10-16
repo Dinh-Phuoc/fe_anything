@@ -11,7 +11,11 @@ export const FORMAT_TIME = 'DD/MM/YYYY HH:mm'
 
 export const getTimeAgo = (
     lastSeen: dayjs.Dayjs,
-    options: { relativeDays?: boolean; isTime?: boolean; hiddenTime?: boolean } = {},
+    options: { relativeDays?: boolean; isTime?: boolean; hiddenTime?: boolean } = {
+        relativeDays: true,
+        isTime: false,
+        hiddenTime: false,
+    },
 ) => {
     if (!lastSeen) return ''
     const now = dayjs()

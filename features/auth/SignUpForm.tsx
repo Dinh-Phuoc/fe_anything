@@ -34,7 +34,7 @@ export function SignUpForm({ onChangeModeAction, onRegister, isPending }: SignUp
     return (
         <div className={signUpRoot}>
             <form
-                className="mt-6 space-y-4"
+                className="sm:mt-6 space-y-4"
                 onSubmit={form.handleSubmit((values) => onRegister(values))}
                 noValidate
             >
@@ -96,7 +96,7 @@ export function SignUpForm({ onChangeModeAction, onRegister, isPending }: SignUp
                         <FieldError message={form.formState.errors.confirmPassword?.message} />
                     </div>
                 </div>
-                <p className="text-right text-sm text-muted-foreground">
+                <p className="text-right text-xs text-muted-foreground">
                     Đã có tài khoản?{' '}
                     <button
                         type="button"

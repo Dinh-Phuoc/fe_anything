@@ -90,7 +90,7 @@ export default function AuthScreen() {
                     description: response.message,
                     type: 'success',
                 })
-                setMode(Mode.SIGN_IN)
+                changeMode(Mode.SIGN_IN)
             },
             onError: (error) => {
                 toast.add({
@@ -103,7 +103,7 @@ export default function AuthScreen() {
 
     return (
         <div className="flex flex-col items-center justify-center md:px-10 md:pb-10 mt-10">
-            <Logo isMinimal={false} className="mb-6" />
+            <Logo className="mb-6" />
             <main className={authMain}>
                 <section className={authShell}>
                     <aside className={authAside}>
@@ -170,7 +170,11 @@ export default function AuthScreen() {
                     </div>
 
                     <div className={authFormsColumn}>
-                        <Tabs value={mode} onValueChange={setMode} className="w-[100%] md:hidden">
+                        <Tabs
+                            value={mode}
+                            onValueChange={setMode}
+                            className="mb-4 px-3 w-[100%] md:hidden"
+                        >
                             <TabsList className="w-[100%]" style={{ height: 48 }}>
                                 {tabModes.map((item) => (
                                     <TabsTrigger

@@ -5,14 +5,8 @@ import { ThemeProvider as NextThemesProvider, useTheme } from 'next-themes'
 
 function ThemeProvider({ children, ...props }: React.ComponentProps<typeof NextThemesProvider>) {
     return (
-        <NextThemesProvider
-            attribute="class"
-            defaultTheme="system"
-            enableSystem
-            disableTransitionOnChange
-            {...props}
-        >
-            <ThemeHotkey />
+        <NextThemesProvider attribute="class" enableSystem disableTransitionOnChange {...props}>
+            {/* <ThemeHotkey /> */}
             {children}
         </NextThemesProvider>
     )

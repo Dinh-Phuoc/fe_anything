@@ -3,13 +3,21 @@ import { Card, CardContent } from './ui/card'
 import { Skeleton } from './ui/skeleton'
 import { AvatarTextSkeleton } from './AvatarTextSkeleton'
 
-export default function PostSkeleton({ classNames }: { classNames?: string }) {
+interface PostSkeletonProps {
+    classNames?: string
+    quantity?: number
+}
+export default function PostSkeleton({ classNames, quantity = 1 }: PostSkeletonProps) {
     return (
-        <Card className={cn('w-full', classNames)}>
-            <AvatarTextSkeleton classNames="px-3" />
-            <CardContent>
-                <Skeleton className="aspect-video w-full" />
-            </CardContent>
-        </Card>
+        <div className="flex flex-col gap-4">
+            {Array.from({ length: quantity }).map((_, index) => (
+                <Card className={cn('w-full', classNames)} key={index}>
+                    <AvatarTextSkeleton rootClassName="px-3" />
+                    <CardContent>
+                        <Skeleton className="aspect-video w-full" />
+                    </CardContent>
+                </Card>
+            ))}
+        </div>
     )
 }

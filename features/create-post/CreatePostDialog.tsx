@@ -1,6 +1,6 @@
 'use client'
 
-import { Fragment, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -41,6 +41,9 @@ import { useUploadMultiple } from '@/lib/api/uploads/uploadQuery'
 import { ApiErrorResponse } from '@/interfaces/responseInterfaces'
 import { Switch } from '@/components/ui/switch'
 import { useGetTourSettings } from '@/lib/api/user-settings/userSettingsQuery'
+import { cn } from '@/lib/utils'
+import { IoChevronBackOutline } from 'react-icons/io5'
+import { useRouter } from 'next/navigation'
 
 const createPostSchema = z
     .object({
@@ -69,8 +72,9 @@ const createPostSchema = z
 type CreatePostForm = z.infer<typeof createPostSchema>
 
 interface CreatePostDialogProps {
-    open: boolean
-    onOpenChange: (open: boolean) => void
+    open?: boolean
+    onOpenChange?: (open: boolean) => void
+    isDialog?: boolean
 }
 
 function makeFileWithPreview(file: File): FileWithPreview {
@@ -81,7 +85,11 @@ function makeFileWithPreview(file: File): FileWithPreview {
     }
 }
 
-export default function CreatePostDialog({ open, onOpenChange }: CreatePostDialogProps) {
+export default function CreatePostDialog({
+    open,
+    onOpenChange,
+    isDialog = true,
+}: CreatePostDialogProps) {
     const profile = useProfileStore((state) => state.profile)
     const uploadMultiple = useUploadMultiple()
     const [links, setLinks] = useState<LinkInterface[]>([])
@@ -90,7 +98,7 @@ export default function CreatePostDialog({ open, onOpenChange }: CreatePostDialo
     const [linkDialogOpen, setLinkDialogOpen] = useState(false)
     const fileInputRef = useRef<HTMLInputElement>(null)
     const tour = useTour()
-
+    const router = useRouter()
     // Fetch tour settings to check if user has completed the tour
     const { data: tourSettingsData } = useGetTourSettings()
 
@@ -118,7 +126,12 @@ export default function CreatePostDialog({ open, onOpenChange }: CreatePostDialo
 
     // Start tour when dialog opens and user hasn't completed the create post tour
     useEffect(() => {
-        if (open && tourSettingsData?.data && !tourSettingsData.data.hasCompletedCreatePostTour && !tourStartedRef.current) {
+        if (
+            open &&
+            tourSettingsData?.data &&
+            !tourSettingsData.data.hasCompletedCreatePostTour &&
+            !tourStartedRef.current
+        ) {
             tourStartedRef.current = true
             tour.start(TourName.CREATE_POST)
         }
@@ -207,7 +220,7 @@ export default function CreatePostDialog({ open, onOpenChange }: CreatePostDialo
                         type: 'success',
                     })
                     handleReset()
-                    onOpenChange(false)
+                    onOpenChange?.(false)
                 })
                 .catch((error: unknown) => {
                     const errorResponse = error as ApiErrorResponse
@@ -231,20 +244,46 @@ export default function CreatePostDialog({ open, onOpenChange }: CreatePostDialo
 
     const hasSelectedFiles = selectedFiles.length > 0
 
+    const ParentComponent = isDialog ? Dialog : 'div'
+    const ContentComponent = isDialog ? DialogContent : 'div'
+    const HeaderComponent = isDialog ? DialogHeader : 'div'
+    const TitleComponent = isDialog ? DialogTitle : 'div'
+
+    const handleBack = (event) => {
+        event.preventDefault()
+        router.back()
+    }
+
     return (
-        <Fragment>
-            <Dialog
+        <>
+            <ParentComponent
                 open={open}
                 onOpenChange={(nextOpen) => {
-                    if (isPending) return
-                    onOpenChange(nextOpen)
+                    if (isPending || !isDialog) return
+                    onOpenChange?.(nextOpen)
                 }}
+                className={cn(!isDialog && 'max-h-full h-[100dvh]')}
             >
-                <form>
-                    <DialogContent className="flex flex-col gap-3">
+                <form className={cn(!isDialog && 'h-full')}>
+                    <ContentComponent
+                        className={cn('flex flex-col gap-3', !isDialog && 'relative h-full')}
+                    >
                         {/* Header */}
-                        <DialogHeader className="shrink-0 border-b pb-2">
-                            <DialogTitle className="flex items-center justify-center gap-2">
+                        <HeaderComponent
+                            className={cn('shrink-0 border-b pb-2', !isDialog && 'py-4 relative')}
+                        >
+                            {!isDialog && (
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    onClick={handleBack}
+                                    className="absolute top-1/2 -translate-y-1/2 left-4"
+                                    aria-label="Đóng tạo đánh giá"
+                                >
+                                    <IoChevronBackOutline className="size-5" />
+                                </Button>
+                            )}
+                            <TitleComponent className="flex items-center justify-center gap-2">
                                 <span className="text-center font-semibold">
                                     {isRateMode ? 'Tạo bài đánh giá' : 'Tạo bài hỏi đáp'}
                                 </span>
@@ -265,10 +304,15 @@ export default function CreatePostDialog({ open, onOpenChange }: CreatePostDialo
                                         />
                                     )}
                                 />
-                            </DialogTitle>
-                        </DialogHeader>
+                            </TitleComponent>
+                        </HeaderComponent>
 
-                        <div className="-mx-4 max-h-[50vh] overflow-y-auto px-4">
+                        <div
+                            className={cn(
+                                '-mx-4 max-h-[50vh] overflow-y-auto px-4',
+                                !isDialog && 'max-h-[100dvh] px-9 pb-35',
+                            )}
+                        >
                             <FieldGroup className="gap-4">
                                 {/* Avatar + rating */}
                                 <div className="flex items-center gap-3">
@@ -330,6 +374,7 @@ export default function CreatePostDialog({ open, onOpenChange }: CreatePostDialo
                                         disabled={isPending}
                                         maxLength={MAX_CONTENT_LENGTH}
                                         className="min-h-32 p-0 resize-none border-0 shadow-none focus-visible:ring-0"
+
                                         {...register('content')}
                                     />
 
@@ -341,7 +386,7 @@ export default function CreatePostDialog({ open, onOpenChange }: CreatePostDialo
                                 </Field>
                             </FieldGroup>
 
-                            <div className="flex flex-col gap-2">
+                            <div className="flex flex-col gap-2 mt-4">
                                 {/* Preview ảnh đã chọn */}
                                 {hasSelectedFiles && (
                                     <SelectedImagesPreview
@@ -372,7 +417,12 @@ export default function CreatePostDialog({ open, onOpenChange }: CreatePostDialo
                             onChange={handleFileInputChange}
                         />
 
-                        <div className="shrink-0 flex flex-col">
+                        <div
+                            className={cn(
+                                'shrink-0 flex flex-col w-full',
+                                !isDialog && 'fixed bottom-5 left-0 right-0 px-4',
+                            )}
+                        >
                             <Card className="p-1 mb-2 rounded-[10px] h-9">
                                 <CardContent
                                     className="flex items-center justify-between"
@@ -418,13 +468,6 @@ export default function CreatePostDialog({ open, onOpenChange }: CreatePostDialo
                                                 <FaLink className="size-5 text-blue-600" />
                                             </Button>
                                         </Tooltip>
-
-                                        {/* Modal thêm link */}
-                                        <AddLinkDialog
-                                            open={linkDialogOpen}
-                                            onOpenChange={setLinkDialogOpen}
-                                            onConfirm={handleConfirmLinks}
-                                        />
                                     </div>
                                 </CardContent>
                             </Card>
@@ -446,9 +489,17 @@ export default function CreatePostDialog({ open, onOpenChange }: CreatePostDialo
                                       : 'Đăng bài'}
                             </Button>
                         </div>
-                    </DialogContent>
+                    </ContentComponent>
                 </form>
-            </Dialog>
-        </Fragment>
+            </ParentComponent>
+
+            {/* Modal thêm link */}
+            <AddLinkDialog
+                open={linkDialogOpen}
+                isDialog={isDialog}
+                onOpenChange={setLinkDialogOpen}
+                onConfirm={handleConfirmLinks}
+            />
+        </>
     )
 }

@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { useLogout } from '@/lib/api/auth/authQuery'
 import useProfileStore from '@/stores/useProfileStore'
 import { useRouter } from 'next/navigation'
-import { siteHeaderWrapper } from './SiteHeader.style'
+import { siteHeaderWrapper } from './style'
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -27,9 +27,11 @@ import { useShallow } from 'zustand/shallow'
 import { CreatePostButton } from '../create-post/CreatePostButton'
 import { NotificationBell } from '@/components/notifications/NotificationBell'
 import { Tooltip } from '@/components/ui/tooltip'
+import { useMediaQuery } from 'react-responsive'
 export function SiteHeader() {
     const [isLoggingOut, setIsLoggingOut] = useState(false)
     const { mutate: logout } = useLogout()
+    const isMobile = useMediaQuery({ maxWidth: 768 })
     const { profile, setProfile } = useProfileStore(
         useShallow((state) => ({
             profile: state.profile,
@@ -56,6 +58,7 @@ export function SiteHeader() {
                 queryClient.invalidateQueries({ queryKey: [AuthQueryKey.CSRF_TOKEN] })
 
                 setIsLoggingOut(false)
+                router.push('/auth')
                 toast.add({
                     description: 'Đăng xuất thành công',
                     type: 'success',
@@ -63,6 +66,7 @@ export function SiteHeader() {
             },
             onError: (error) => {
                 setIsLoggingOut(false)
+
                 toast.add({
                     description: error.response?.data.message,
                     type: 'error',
@@ -75,87 +79,91 @@ export function SiteHeader() {
         <Fragment>
             <header className={siteHeaderWrapper}>
                 <Logo />
-                <div className="flex items-center gap-2">
-                    {profile ? (
-                        <>
-                            <Tooltip
-                                content={<p>Tạo đánh giá</p>}
-                                contentProps={{ side: 'bottom' }}
+                {!isMobile && (
+                    <div className="flex items-center gap-2">
+                        {profile ? (
+                            <>
+                                <Tooltip
+                                    content={<p>Tạo đánh giá</p>}
+                                    contentProps={{ side: 'bottom' }}
+                                >
+                                    {/* div rỗng để truyền asChild cho Tooltip */}
+                                    <div>
+                                        <CreatePostButton />
+                                    </div>
+                                </Tooltip>
+
+                                <NotificationBell />
+
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger>
+                                        <ProfileAvatar
+                                            avatarUrl={profile.avatarUrl}
+                                            userName={profile.userName}
+                                            onlyAvatar
+                                            rootClassName="cursor-pointer"
+                                        />
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent className="w-auto max-w-80 text-black">
+                                        <DropdownMenuGroup>
+                                            <DropdownMenuLabel>
+                                                <ProfileAvatar
+                                                    avatarUrl={profile.avatarUrl}
+                                                    userName={profile.userName}
+                                                    extra={
+                                                        <p className="text-sm truncate max-w-[100px]"></p>
+                                                    }
+                                                />
+                                            </DropdownMenuLabel>
+                                        </DropdownMenuGroup>
+                                        <DropdownMenuSeparator />
+                                        <DropdownMenuGroup>
+                                            <DropdownMenuItem className="h-10 cursor-pointer">
+                                                <CircleUserRound />
+                                                Trang cá nhân
+                                            </DropdownMenuItem>
+                                            <DropdownMenuItem className="h-10 cursor-pointer">
+                                                <MessageCircleQuestionMark />
+                                                Báo lỗi và góp ý
+                                            </DropdownMenuItem>
+                                        </DropdownMenuGroup>
+                                        <DropdownMenuSeparator />
+                                        <DropdownMenuGroup>
+                                            <Button
+                                                variant="ghost"
+                                                className="w-full h-10 justify-start text-red-500 hover:text-red-500"
+                                                onClick={handleLogout}
+                                            >
+                                                <LogOut />
+                                                Đăng xuất
+                                            </Button>
+                                        </DropdownMenuGroup>
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+                            </>
+                        ) : (
+                            <Button
+                                className="cursor-pointer"
+                                size="lg"
+                                onClick={() => router.push('/auth')}
                             >
-                                {/* div rỗng để truyền asChild cho Tooltip */}
-                                <div>
-                                    <CreatePostButton />
-                                </div>
-                            </Tooltip>
-
-                            <NotificationBell />
-
-                            <DropdownMenu>
-                                <DropdownMenuTrigger>
-                                    <ProfileAvatar
-                                        avatarUrl={profile.avatarUrl}
-                                        userName={profile.userName}
-                                        onlyAvatar
-                                        rootClassName="cursor-pointer"
-                                    />
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent className="w-auto max-w-80 text-black">
-                                    <DropdownMenuGroup>
-                                        <DropdownMenuLabel>
-                                            <ProfileAvatar
-                                                avatarUrl={profile.avatarUrl}
-                                                userName={profile.userName}
-                                                extra={
-                                                    <p className="text-sm truncate max-w-[100px]"></p>
-                                                }
-                                            />
-                                        </DropdownMenuLabel>
-                                    </DropdownMenuGroup>
-                                    <DropdownMenuSeparator />
-                                    <DropdownMenuGroup>
-                                        <DropdownMenuItem className="h-10 cursor-pointer">
-                                            <CircleUserRound />
-                                            Trang cá nhân
-                                        </DropdownMenuItem>
-                                        <DropdownMenuItem className="h-10 cursor-pointer">
-                                            <MessageCircleQuestionMark />
-                                            Báo lỗi và góp ý
-                                        </DropdownMenuItem>
-                                    </DropdownMenuGroup>
-                                    <DropdownMenuSeparator />
-                                    <DropdownMenuGroup>
-                                        <Button
-                                            variant="ghost"
-                                            className="w-full h-10 justify-start text-red-500 hover:text-red-500"
-                                            onClick={handleLogout}
-                                        >
-                                            <LogOut />
-                                            Đăng xuất
-                                        </Button>
-                                    </DropdownMenuGroup>
-                                </DropdownMenuContent>
-                            </DropdownMenu>
-                        </>
-                    ) : (
-                        <Button
-                            className="cursor-pointer"
-                            size="lg"
-                            onClick={() => router.push('/auth')}
-                        >
-                            Đăng nhập
-                        </Button>
-                    )}
-                </div>
+                                Đăng nhập
+                            </Button>
+                        )}
+                    </div>
+                )}
             </header>
 
-            <Dialog open={isLoggingOut}>
-                <DialogContent showCloseButton={false} className="max-w-40">
-                    <div className="flex items-center gap-2">
-                        <Spinner />
-                        <p>Đang đăng xuất</p>
-                    </div>
-                </DialogContent>
-            </Dialog>
+            {!isMobile && (
+                <Dialog open={isLoggingOut}>
+                    <DialogContent showCloseButton={false} className="max-w-40">
+                        <div className="flex items-center gap-2">
+                            <Spinner />
+                            <p>Đang đăng xuất</p>
+                        </div>
+                    </DialogContent>
+                </Dialog>
+            )}
         </Fragment>
     )
 }

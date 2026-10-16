@@ -1,11 +1,18 @@
 'use client'
 import { LeftRail } from '@/features/home/LeftRail'
+import MobileLayout from '@/features/home/MobileLayout'
 import { SiteHeader } from '@/features/home/SiteHeader'
-import { RateChat } from '@/features/rate-chat/pages/RightRail'
+import { RateChat } from '@/features/rate-chat/pages/RateChat'
 import useProfileStore from '@/stores/useProfileStore'
+import { useMediaQuery } from 'react-responsive'
 
 export default function MainLayout({ children }: { children: React.ReactNode }) {
     const profile = useProfileStore((state) => state.profile)
+    const isMobile = useMediaQuery({ maxWidth: 768 })
+
+    if (isMobile) {
+        return <MobileLayout>{children}</MobileLayout>
+    }
 
     return (
         <div className="bg-cream text-ink min-h-screen font-sans antialiased">

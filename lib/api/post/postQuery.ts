@@ -94,11 +94,26 @@ export const useMarkPostViewed = (options?: UseMutationOpts) => {
     })
 }
 
+export const useReactToComment = (options?: UseMutationOpts) => {
+    return useMutation<
+        WriteResponse,
+        ApiErrorResponse,
+        { commentId: string; reactionType: number }
+    >({
+        mutationKey: [PostQueryKey.REACT_TO_COMMENT],
+        mutationFn: (data) => postApi.reactToComment(data),
+        ...options,
+    })
+}
+
 // Comments queries
 export const useGetCommentsByPostId = (
     request: GetPostCommentsRequest,
     options?: UseInfiniteQueryOpts,
 ) => {
+    const parserQuery = queryString.stringify(request.clientQuery || {})
+    const queryKey = postQueryKeys.commentsByPostId(request.postId, parserQuery)
+
     return useInfiniteQuery<
         CursorPaginatedResponse<PostComment>,
         ApiErrorResponse,
@@ -106,7 +121,7 @@ export const useGetCommentsByPostId = (
         ReturnType<typeof postQueryKeys.commentsByPostId>,
         string | null
     >({
-        queryKey: postQueryKeys.commentsByPostId(request.postId),
+        queryKey: queryKey,
         initialPageParam: null,
         queryFn: ({ pageParam }) =>
             postApi.getCommentsByPostId({
@@ -219,6 +234,7 @@ export function useCreateComment() {
                     avatarUrl: useProfileStore.getState().profile!.avatarUrl,
                 },
                 likeCount: 0,
+                dislikeCount: 0,
                 ...(isReplyComment ? { parentCommentId: payload.parentCommentId } : {}),
             }
 

@@ -1,11 +1,13 @@
 import { cn } from '@/lib/utils'
 
 // Top-level layout
-export const authMain = cn('bg-background sm:h-[640px] lg:grid lg:place-items-center')
+export const authMain = cn(
+    'bg-background sm:h-[640px] max-sm:pt-3 lg:grid lg:place-items-center sm:rounded-lg border border-border bg-card overflow-hidden',
+)
 
 export const authShell = cn(
     'shadow-auth mx-auto min-h-[100dvh] sm:min-h-0 sm:h-full w-full max-w-6xl max-w-[1024px]',
-    'grid grid-cols-12 overflow-hidden rounded-lg border border-border bg-card',
+    'grid grid-cols-12 overflow-hidden ',
 )
 
 // Story (left) panel

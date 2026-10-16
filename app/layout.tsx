@@ -1,6 +1,5 @@
 import { Geist, Geist_Mono } from 'next/font/google'
 import './globals.css'
-import { ThemeProvider } from '@/components/theme-provider'
 import { cn } from '@/lib/utils'
 import { CustomQueryClientProvider } from '@/lib/api/CustomQueryClientProvider'
 import CsrfTokenProvider from '@/components/layout/CsrfTokenProvider'
@@ -33,7 +32,8 @@ export default function RootLayout({
                         <NotificationProvider>
                             <TourProviderWrapper>
                                 <TooltipProvider>
-                                    <ThemeProvider>{children}</ThemeProvider>
+                                    {/* <ThemeProvider>{children}</ThemeProvider> */}
+                                    {children}
                                 </TooltipProvider>
                             </TourProviderWrapper>
                         </NotificationProvider>

@@ -23,6 +23,7 @@ export default function PostDetailPage() {
     const post = data?.data
     const router = useRouter()
     const inputRef = useRef<HTMLTextAreaElement>(null)
+    const scrollContainerRef = useRef<HTMLDivElement>(null)
 
     // Focus input when entering reply mode
     useEffect(() => {
@@ -50,7 +51,10 @@ export default function PostDetailPage() {
 
     return (
         <Dialog open={open} onOpenChange={handleClose}>
-            <DialogContent className="md:min-w-md max-w-full max-h-full rounded-none md:rounded-xl md:max-h-[90vh] overflow-y-auto gap-0 p-0 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-rounded-full">
+            <DialogContent
+                ref={scrollContainerRef}
+                className="md:min-w-md max-w-full max-h-full rounded-none md:rounded-xl md:max-h-[90vh] overflow-y-auto gap-0 p-0 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-rounded-full"
+            >
                 <div className="relative">
                     <DialogHeader className="border-b py-3">
                         <DialogTitle className="text-center">
@@ -65,6 +69,7 @@ export default function PostDetailPage() {
                             <div className="border-t ">
                                 <CommentList
                                     postId={post.id}
+                                    scrollContainerRef={scrollContainerRef}
                                     onReplyToComment={handleReplyToComment}
                                 />
                             </div>

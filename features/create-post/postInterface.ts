@@ -51,9 +51,11 @@ export interface PostComment {
     parentCommentId?: string
     author: PostCommentAuthor
     likeCount: number
+    dislikeCount: number
     rating: number
     status?: string
     replyCount: number
+    myReaction?: number // 0=Like, 1=Dislike, undefined=No reaction
     createdAt: Date
     replies?: PostComment[]
 }

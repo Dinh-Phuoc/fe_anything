@@ -17,7 +17,7 @@ export function useLoginSuccess() {
             type: 'success',
         })
 
-        router.push('/')
+        window.location.href = '/'
     }, [])
 
     return onLoginSuccess

@@ -11,6 +11,7 @@ import {
     DeletePostCommentRequest,
     GetPostCommentsRequest,
     GetRepliesByParentCommentIdRequest,
+    ReactToCommentRequest,
     ReactToPostRequest,
 } from './postInterface'
 import { ClientQuery } from '@/hooks/useClientQuery'
@@ -39,7 +40,11 @@ export class PostApi extends BaseApi {
     }
 
     async getPosts(query?: ClientQuery): Promise<CursorPaginatedResponse<Post>> {
-        return (await this.get(`/`, { params: query })) as CursorPaginatedResponse<Post>
+        return (await this.get(
+            `/`,
+            { params: query },
+            { requireAuth: true },
+        )) as CursorPaginatedResponse<Post>
     }
 
     async reactToPost(data: ReactToPostRequest): Promise<WriteResponse> {
@@ -92,6 +97,19 @@ export class PostApi extends BaseApi {
         return await this.delete(`/comments/${request.commentId}`, undefined, {
             requireAuth: true,
         })
+    }
+
+    async reactToComment(request: ReactToCommentRequest): Promise<WriteResponse> {
+        return await this.post(
+            `/comments/${request.commentId}/react`,
+            {
+                reactionType: request.reactionType,
+            },
+            undefined,
+            {
+                requireAuth: true,
+            },
+        )
     }
 }
 

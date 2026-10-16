@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/input-group'
 import { RiSendInsLine } from 'react-icons/ri'
 import * as React from 'react'
+import { useEffect } from 'react'
 
 interface InputMessageProps {
     /** Callback khi user gửi — nhận text đã trim. Bỏ qua khi text rỗng. */
@@ -27,6 +28,7 @@ export function InputMessage({
     placeholder = 'Trò chuyện cùng tôi',
 }: InputMessageProps) {
     const [value, setValue] = React.useState('')
+    const inputRef = React.useRef<HTMLInputElement>(null)
 
     const handleSend = () => {
         const trimmed = value.trim()
@@ -42,6 +44,12 @@ export function InputMessage({
             handleSend()
         }
     }
+
+    useEffect(() => {
+        if (inputRef.current) {
+            inputRef.current.focus()
+        }
+    }, [])
 
     return (
         <Field className="max-w-3xl">
@@ -80,6 +88,7 @@ export function InputMessage({
                     onKeyDown={handleKeyDown}
                     disabled={disabled}
                     className="placeholder:text-muted-foreground/70 border-none px-2 text-lg shadow-none focus-visible:ring-0"
+                    ref={inputRef}
                 />
 
                 <InputGroupAddon align="inline-end" className="gap-2 border-none pr-1">
