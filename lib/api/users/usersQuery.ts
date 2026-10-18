@@ -1,11 +1,22 @@
-import { useQuery, UseQueryOptions } from '@tanstack/react-query'
+import {
+    InfiniteData,
+    useInfiniteQuery,
+    useMutation,
+    useQuery,
+    UseQueryOptions,
+} from '@tanstack/react-query'
 import { usersApi } from './usersApi'
 import { UsersQueryKey } from './usersQueryKey'
-import { ApiErrorResponse, ReadResponse } from '@/interfaces/responseInterfaces'
-import { Profile } from '@/stores/useProfileStore'
+import {
+    ApiErrorResponse,
+    CursorPaginatedResponse,
+    ReadResponse,
+    WriteResponse,
+} from '@/interfaces/responseInterfaces'
+import { UserProfile, FollowerUser } from './usersInterface'
 
 type UseGetProfileQueryOptions = Omit<
-    UseQueryOptions<ReadResponse<Profile>, ApiErrorResponse>,
+    UseQueryOptions<ReadResponse<UserProfile>, ApiErrorResponse>,
     'queryKey' | 'queryFn'
 >
 
@@ -13,9 +24,67 @@ export const useGetProfile = (
     params?: Record<string, string | number | boolean> | undefined,
     options?: UseGetProfileQueryOptions,
 ) => {
-    return useQuery<ReadResponse<Profile>, ApiErrorResponse>({
+    return useQuery<ReadResponse<UserProfile>, ApiErrorResponse>({
         queryKey: [UsersQueryKey.GET_PROFILE, params],
         queryFn: () => usersApi.getProfile(params),
         ...options,
+    })
+}
+
+export const useGetUserProfile = (userId: string, options?: UseGetProfileQueryOptions) => {
+    return useQuery<ReadResponse<UserProfile>, ApiErrorResponse>({
+        queryKey: [UsersQueryKey.GET_USER_PROFILE, userId],
+        queryFn: () => usersApi.getUserProfile(userId),
+        ...options,
+    })
+}
+
+export const useFollowUser = () => {
+    return useMutation<WriteResponse, ApiErrorResponse, string>({
+        mutationKey: [UsersQueryKey.FOLLOW_USER],
+        mutationFn: (userId) => usersApi.followUser(userId),
+    })
+}
+
+export const useUnfollowUser = () => {
+    return useMutation<WriteResponse, ApiErrorResponse, string>({
+        mutationKey: [UsersQueryKey.UNFOLLOW_USER],
+        mutationFn: (userId) => usersApi.unfollowUser(userId),
+    })
+}
+
+export const useGetFollowers = (userId: string, options?: { enabled?: boolean }) => {
+    return useInfiniteQuery<
+        CursorPaginatedResponse<FollowerUser>,
+        ApiErrorResponse,
+        InfiniteData<CursorPaginatedResponse<FollowerUser>, string | null>,
+        [UsersQueryKey.GET_FOLLOWERS, string],
+        string | null
+    >({
+        queryKey: [UsersQueryKey.GET_FOLLOWERS, userId],
+        initialPageParam: null,
+        queryFn: ({ pageParam }) =>
+            usersApi.getFollowers(userId, { cursor: pageParam, pageSize: 20 }),
+        getNextPageParam: (lastPage) =>
+            lastPage.cursorPagination.hasNext ? lastPage.cursorPagination.nextCursor : undefined,
+        enabled: options?.enabled ?? true,
+    })
+}
+
+export const useGetFollowing = (userId: string, options?: { enabled?: boolean }) => {
+    return useInfiniteQuery<
+        CursorPaginatedResponse<FollowerUser>,
+        ApiErrorResponse,
+        InfiniteData<CursorPaginatedResponse<FollowerUser>, string | null>,
+        [UsersQueryKey.GET_FOLLOWING, string],
+        string | null
+    >({
+        queryKey: [UsersQueryKey.GET_FOLLOWING, userId],
+        initialPageParam: null,
+        queryFn: ({ pageParam }) =>
+            usersApi.getFollowing(userId, { cursor: pageParam, pageSize: 20 }),
+        getNextPageParam: (lastPage) =>
+            lastPage.cursorPagination.hasNext ? lastPage.cursorPagination.nextCursor : undefined,
+        enabled: options?.enabled ?? true,
     })
 }

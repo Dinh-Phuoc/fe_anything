@@ -1,21 +1,31 @@
 'use client'
 import useProfileStore from '@/stores/useProfileStore'
-import { useRouter } from 'next/navigation'
 import ProfileAvatar from '../auth/components/ProfileAvatar'
-import { SuggestionsRail } from './SuggestionsRail'
 import Link from 'next/link'
-
-const links = [
-    { icon: '◎', label: 'Bài đánh giá của tôi', link: '/my-posts', tone: 'text-brand' },
-    { icon: '♥', label: 'Bài đánh giá đã lưu', link: '/saved-posts', tone: 'text-teal' },
-]
+import { useSearchParams } from 'next/navigation'
+import { cn } from '@/lib/utils'
 
 export function LeftRail() {
     const profile = useProfileStore((state) => state.profile)
-    const router = useRouter()
-    const handleClick = (link: string) => {
-        router.push(link)
-    }
+    const searchParams = useSearchParams()
+    const activeTab = searchParams.get('tab')
+
+    const links = [
+        {
+            icon: '◎',
+            label: 'Bài đánh giá của tôi',
+            key: 'posts',
+            link: `/connoisseur/${profile?.id}?tab=posts`,
+            tone: 'text-brand',
+        },
+        {
+            icon: '♥',
+            label: 'Bài đánh giá đã lưu',
+            key: 'bookmarks',
+            link: `/connoisseur/${profile?.id}?tab=bookmarks`,
+            tone: 'text-teal',
+        },
+    ]
 
     return (
         <aside className="hidden lg:block w-full sticky top-19">
@@ -37,17 +47,20 @@ export function LeftRail() {
                 </Link>
                 <div className="bg-white rounded-xl p-2 border border-sand">
                     {links.map((l) => (
-                        <button
+                        <Link
                             key={l.label}
-                            className="hover:bg-black/5 flex w-full items-center gap-3 rounded-md px-3 py-2.5 cursor-pointer text-sm font-medium"
-                            onClick={() => handleClick(l.link)}
+                            className={cn(
+                                'hover:bg-black/5 flex w-full items-center gap-3 rounded-md px-3 py-2.5 cursor-pointer text-sm font-medium',
+                                activeTab === l.key && 'bg-black/5',
+                            )}
+                            href={l.link}
                         >
                             <span className={l.tone}>{l.icon}</span> {l.label}
-                        </button>
+                        </Link>
                     ))}
                 </div>
 
-                <SuggestionsRail />
+                {/* <SuggestionsRail /> */}
             </div>
         </aside>
     )

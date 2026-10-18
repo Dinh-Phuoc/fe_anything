@@ -15,15 +15,21 @@ import AuthRequired from '@/components/AuthRequired'
 import { ListLink } from './components/ListLink'
 import { cn } from 'cn'
 import { Truncate } from '@apollosuny/react-truncate'
-import Link from 'next/link'
 import { VscCommentDiscussionQuote } from 'react-icons/vsc'
 import { PostViewTracker } from '@/components/PostViewTracker'
 import useProfileStore from '@/stores/useProfileStore'
+import { useRouter } from 'next/navigation'
 
-type Props = { post: Post; classNames?: string }
+type Props = {
+    post: Post
+    classNames?: string
+    onFocusTextarea?: () => void
+    shouldRevokeFocus?: boolean
+}
 
-function ReviewPostCard({ post, classNames }: Props) {
+function ReviewPostCard({ post, classNames, onFocusTextarea, shouldRevokeFocus }: Props) {
     const [clientPost, setClientPost] = useState<Post>(post)
+    const router = useRouter()
     const { mutate: reactToPost } = useReactToPost()
     const { mutate: bookmarkPost } = useBookmarkPost()
 
@@ -115,6 +121,14 @@ function ReviewPostCard({ post, classNames }: Props) {
         debouncedBookmark()
     }, [])
 
+    const handleComment = () => {
+        if (shouldRevokeFocus) {
+            onFocusTextarea?.()
+            return
+        }
+        router.push(`/connoisseur/${post.author.id}/${post.id}`)
+    }
+
     return (
         <article
             className={cn(
@@ -126,7 +140,7 @@ function ReviewPostCard({ post, classNames }: Props) {
             <PostViewTracker postId={post.id} enabled={isAuthenticated} />
 
             <ProfileAvatar
-                avatarUrl={clientPost.author.avatarUrl}
+                avatarUrl={clientPost.author?.avatarUrl}
                 userName={clientPost.author.userName}
                 afterName={
                     <span className="text-muted-foreground text-xs">
@@ -165,8 +179,10 @@ function ReviewPostCard({ post, classNames }: Props) {
                 <ImageGallery images={clientPost.images.map((image) => image.url)} />
             )}
 
+            {/* Action Buttons */}
             <div className="flex items-center px-3 py-3 text-sm gap-1 justify-between">
                 <div className="flex items-center gap-2">
+                    {/* Like Button */}
                     <div className="flex items-center">
                         <AuthRequired onAction={() => handleReactToPost(ReactionType.Like)}>
                             {(handleClick) => (
@@ -187,6 +203,7 @@ function ReviewPostCard({ post, classNames }: Props) {
                         <span className="text-xs">{clientPost.likeCount}</span>{' '}
                     </div>
 
+                    {/* Dislike Button */}
                     <div className="flex items-center">
                         <AuthRequired onAction={() => handleReactToPost(ReactionType.Dislike)}>
                             {(handleClick) => (
@@ -207,37 +224,39 @@ function ReviewPostCard({ post, classNames }: Props) {
                         <span className="text-xs">{clientPost.dislikeCount}</span>
                     </div>
 
+                    {/* Comment Button */}
                     <div className="flex items-center gap-1">
-                        <Link
-                            href={`/connoisseur/${post.author.id}/${post.id}`}
-                            className={`rounded-lg`}
-                        >
+                        <Button variant="ghost" size="icon" onClick={handleComment}>
                             <VscCommentDiscussionQuote className="size-6" />
-                        </Link>
+                        </Button>
                         <span className="text-teal">{post.commentCount}</span>
                     </div>
 
+                    {/* Links */}
                     <ListLink links={clientPost.links} postId={clientPost.id} />
                 </div>
 
-                <div className="flex items-center">
-                    <AuthRequired onAction={() => handleBookmarkPost()}>
-                        {(handleClick) => (
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                className={`rounded-lg`}
-                                onClick={handleClick}
-                            >
-                                {clientPost.isBookmarked ? (
-                                    <FaBookmark className="size-6" />
-                                ) : (
-                                    <FaRegBookmark className="size-6" />
-                                )}
-                            </Button>
-                        )}
-                    </AuthRequired>
-                </div>
+                {/* Bookmark Button */}
+                {profile?.id !== post.author.id && (
+                    <div className="flex items-center">
+                        <AuthRequired onAction={() => handleBookmarkPost()}>
+                            {(handleClick) => (
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className={`rounded-lg`}
+                                    onClick={handleClick}
+                                >
+                                    {clientPost.isBookmarked ? (
+                                        <FaBookmark className="size-6" />
+                                    ) : (
+                                        <FaRegBookmark className="size-6" />
+                                    )}
+                                </Button>
+                            )}
+                        </AuthRequired>
+                    </div>
+                )}
             </div>
         </article>
     )

@@ -5,8 +5,8 @@ import PostSkeleton from '@/components/PostSkeleton'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { useGetPostById } from '@/lib/api/post/postQuery'
 import { useParams, useRouter } from 'next/navigation'
-import { useState, useRef, useEffect } from 'react'
-import { CreateComment } from './Comments/CreateComment'
+import { useState, useRef, useEffect, useCallback } from 'react'
+import { CreateComment, type CreateCommentRef } from './Comments/CreateComment'
 import CommentList from './Comments/CommentList'
 import ReviewPostCard from '../ReviewPostCard'
 import { PostComment } from '@/features/create-post/postInterface'
@@ -22,16 +22,14 @@ export default function PostDetailPage() {
     const { data, isLoading } = useGetPostById(postId as string, { enabled: !!postId })
     const post = data?.data
     const router = useRouter()
-    const inputRef = useRef<HTMLTextAreaElement>(null)
+    const commentRef = useRef<CreateCommentRef>(null)
     const scrollContainerRef = useRef<HTMLDivElement>(null)
 
     // Focus input when entering reply mode
     useEffect(() => {
-        if (replyState) {
-            setTimeout(() => {
-                inputRef.current?.focus()
-            }, 50)
-        }
+        setTimeout(() => {
+            commentRef.current?.focus()
+        }, 50)
     }, [replyState])
 
     const handleClose = (open: boolean) => {
@@ -49,6 +47,13 @@ export default function PostDetailPage() {
         setReplyState(reply)
     }
 
+    const handleFocusTextarea = useCallback(() => {
+        setReplyState(null)
+        setTimeout(() => {
+            commentRef.current?.focus()
+        }, 50)
+    }, [open])
+
     return (
         <Dialog open={open} onOpenChange={handleClose}>
             <DialogContent
@@ -65,8 +70,13 @@ export default function PostDetailPage() {
                         <PostSkeleton classNames="rounded-none" />
                     ) : post ? (
                         <>
-                            <ReviewPostCard post={post} classNames="border-none p-0" />
-                            <div className="border-t ">
+                            <ReviewPostCard
+                                post={post}
+                                classNames="border-none p-0"
+                                shouldRevokeFocus={open}
+                                onFocusTextarea={handleFocusTextarea}
+                            />
+                            <div className="border-t pt-2">
                                 <CommentList
                                     postId={post.id}
                                     scrollContainerRef={scrollContainerRef}
@@ -74,10 +84,10 @@ export default function PostDetailPage() {
                                 />
                             </div>
                             <CreateComment
+                                ref={commentRef}
                                 postId={post.id}
                                 replyState={replyState}
                                 onReplyChange={handleReplyChange}
-                                inputRef={inputRef}
                             />
                         </>
                     ) : (

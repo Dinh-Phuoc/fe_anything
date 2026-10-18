@@ -16,3 +16,8 @@ export async function computeFileHash(file: File): Promise<string> {
     const hashArray = Array.from(new Uint8Array(hashBuffer))
     return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('')
 }
+
+export function formatQueryKey(args: string[]): string[] {
+    const finalKey = args.filter((arg) => arg !== undefined && arg !== null && arg !== '')
+    return finalKey
+}

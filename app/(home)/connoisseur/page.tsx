@@ -1,5 +1,8 @@
-import EmptyData from '@/components/EmptyData'
+'use client'
+import useReturnHome from '@/hooks/useReturnHome'
 
-export default function ConnoisseurList() {
-    return <EmptyData description="Tính năng đang trong quá trình phát triển" />
+export default function ConnoisseurPage() {
+    const returnHome = useReturnHome()
+
+    return returnHome()
 }

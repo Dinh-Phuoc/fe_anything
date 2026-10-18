@@ -28,7 +28,6 @@ export interface CursorPaginatedResponse<T> extends BaseResponse {
     data: T[]
     cursorPagination: CursorPaginationMeta
 }
-
 export interface WriteResponse<T = any> extends BaseResponse {
     data?: T
 }

@@ -4,40 +4,43 @@ import { mobileLayout, mobileLayoutTabsList, tabTrigger } from '@/features/home/
 import useProfileStore from '@/stores/useProfileStore'
 import { useMemo } from 'react'
 import ProfileAvatar from '../auth/components/ProfileAvatar'
-import { BiBell } from 'react-icons/bi'
-import NewsFeed from '../news-feed/pages/NewsFeed'
 import { usePathname, useRouter } from 'next/navigation'
 import { SiteHeader } from './SiteHeader'
+import { NotificationBell } from '../notifications/NotificationBell'
 
 export default function MobileLayout({ children }: { children: React.ReactNode }) {
     const profile = useProfileStore((state) => state.profile)
     const router = useRouter()
     const pathname = usePathname()
+    const isHome = pathname === '/'
 
     const MobileLayoutTabs = useMemo(() => {
         return [
             {
                 value: '/',
                 icon: <Home className="size-6" />,
-                component: <NewsFeed />,
             },
             {
                 value: '/inbox',
                 icon: <MessageCircle className="size-6" />,
-                component: <MessageCircle />,
             },
             {
-                value: 'create',
+                value: '/create',
                 icon: <Plus className="size-6" />,
-                component: <Plus />,
             },
             {
-                value: 'notification',
-                icon: <BiBell className="size-6" />,
-                component: <BiBell />,
+                value: '/notifications',
+                icon: (
+                    <NotificationBell
+                        isDropdown={false}
+                        isButton={false}
+                        sizeIcon="size-6"
+                        badgeClassName="-top-2 -right-2"
+                    />
+                ),
             },
             {
-                value: 'profile',
+                value: `/connoisseur/${profile?.id}`,
                 icon: (
                     <ProfileAvatar
                         avatarUrl={profile?.avatarUrl}
@@ -54,7 +57,7 @@ export default function MobileLayout({ children }: { children: React.ReactNode }
     }
     return (
         <Tabs className={mobileLayout} value={pathname} onValueChange={handleChangeTab}>
-            <SiteHeader />
+            {isHome && <SiteHeader />}
 
             <div className="w-full h-full">{children}</div>
 

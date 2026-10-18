@@ -88,12 +88,6 @@ export function VirtualPostList({
                     )
                 })}
             </div>
-
-            {!hasNextPage && posts.length > 0 && (
-                <div className="py-5 text-center text-sm text-muted-foreground">
-                    Bạn đã xem hết bài viết
-                </div>
-            )}
         </div>
     )
 }

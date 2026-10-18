@@ -51,7 +51,6 @@ import {
 } from '@/components/ui/message-scroller'
 import { MESSAGE_ANIMATIONS, MessageAnimationId } from '@/lib/utils/msg-animations'
 import { InputMessage } from '../InputMessage'
-import Logo from '@/components/Logo'
 
 import { useGetConversations, useGetMessages } from '@/lib/api/ai-chat/aiChatQuery'
 import { AiMessageItem, ChatMessageRole } from '@/lib/api/ai-chat/aiChatInterface'
@@ -293,10 +292,13 @@ export function RateChat({ isMobile = false }: RateChatProps) {
                 )}
             >
                 <CardHeader
-                    className={cn('border-b flex items-center justify-between px-4')}
+                    className={cn(
+                        'border-b flex items-center justify-between px-4',
+                        !isMobile && 'justify-end',
+                    )}
                     style={{ paddingBlock: '8px' }}
                 >
-                    {isMobile ? (
+                    {isMobile && (
                         <Button
                             variant="ghost"
                             size="sm"
@@ -305,8 +307,6 @@ export function RateChat({ isMobile = false }: RateChatProps) {
                         >
                             <LucideChevronLeft className="size-7" />
                         </Button>
-                    ) : (
-                        <Logo className="w-8 h-8 p-0 shrink-0" />
                     )}
                     <DropdownMenu>
                         <DropdownMenuTrigger

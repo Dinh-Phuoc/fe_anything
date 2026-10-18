@@ -9,8 +9,9 @@ import EmptyData from '@/components/EmptyData'
 
 interface MainContentProps {
     queryOptions?: ClientQueryProps
+    onlyList?: boolean
 }
-export default function NewsFeed({ queryOptions = {} }: MainContentProps) {
+export default function NewsFeed({ queryOptions = {}, onlyList = false }: MainContentProps) {
     const { clientQuery } = useClientQuery(queryOptions)
     const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
         useGetPostsInfinite(clientQuery)
@@ -29,7 +30,7 @@ export default function NewsFeed({ queryOptions = {} }: MainContentProps) {
 
     return (
         <main className="space-y-5 w-full">
-            <ReviewComposer />
+            {!onlyList && <ReviewComposer />}
 
             {posts.length === 0 ? (
                 <EmptyData description="Không có bài viết" />

@@ -70,6 +70,29 @@ export const useGetPostsInfinite = (clientQuery: ClientQuery, options?: UseInfin
     })
 }
 
+export const useGetBookmarks = (clientQuery: ClientQuery, options?: { enabled?: boolean }) => {
+    const queryParse = queryString.stringify(clientQuery)
+    const queryKey = postQueryKeys.bookmarks(queryParse)
+    return useInfiniteQuery<
+        CursorPaginatedResponse<Post>,
+        ApiErrorResponse,
+        InfiniteData<CursorPaginatedResponse<Post>, string | null>,
+        typeof queryKey,
+        string | null
+    >({
+        queryKey: queryKey,
+        initialPageParam: null,
+        queryFn: ({ pageParam }) =>
+            postApi.getBookmarks({
+                ...clientQuery,
+                cursor: pageParam,
+            }),
+        getNextPageParam: (lastPage) =>
+            lastPage.cursorPagination.hasNext ? lastPage.cursorPagination.nextCursor : undefined,
+        enabled: options?.enabled ?? true,
+    })
+}
+
 export const useReactToPost = (options?: UseMutationOpts) => {
     return useMutation<WriteResponse, ApiErrorResponse, ReactToPostRequest>({
         mutationKey: [PostQueryKey.REACT_TO_POST],
@@ -328,10 +351,11 @@ export function useCreateComment() {
                 ? context.queryReplyCommentKey
                 : context.queryParentCommentKey
 
-            queryClient.setQueryData(
-                queryKey,
+            queryClient.setQueriesData(
+                { queryKey },
                 (old: InfiniteData<CursorPaginatedResponse<PostComment>> | undefined) => {
                     if (!old) return old
+
                     return {
                         ...old,
                         pages: old.pages.map((page) => ({

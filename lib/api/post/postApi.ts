@@ -69,6 +69,14 @@ export class PostApi extends BaseApi {
         )
     }
 
+    async getBookmarks(query?: ClientQuery): Promise<CursorPaginatedResponse<Post>> {
+        return (await this.get(
+            `/bookmarks`,
+            { params: query },
+            { requireAuth: true },
+        )) as CursorPaginatedResponse<Post>
+    }
+
     // Comments
     async getCommentsByPostId(
         request: GetPostCommentsRequest,

@@ -25,9 +25,10 @@ import { Spinner } from '@/components/ui/spinner'
 import { CircleUserRound, LogOut, MessageCircleQuestionMark } from 'lucide-react'
 import { useShallow } from 'zustand/shallow'
 import { CreatePostButton } from '../create-post/CreatePostButton'
-import { NotificationBell } from '@/components/notifications/NotificationBell'
+import { NotificationBell } from '@/features/notifications/NotificationBell'
 import { Tooltip } from '@/components/ui/tooltip'
 import { useMediaQuery } from 'react-responsive'
+import Link from 'next/link'
 export function SiteHeader() {
     const [isLoggingOut, setIsLoggingOut] = useState(false)
     const { mutate: logout } = useLogout()
@@ -119,12 +120,23 @@ export function SiteHeader() {
                                         <DropdownMenuSeparator />
                                         <DropdownMenuGroup>
                                             <DropdownMenuItem className="h-10 cursor-pointer">
-                                                <CircleUserRound />
-                                                Trang cá nhân
+                                                <Link
+                                                    className="flex items-center gap-2 w-[190px]"
+                                                    href={`/connoisseur/${profile.id}`}
+                                                >
+                                                    <CircleUserRound />
+                                                    Trang cá nhân
+                                                </Link>
                                             </DropdownMenuItem>
                                             <DropdownMenuItem className="h-10 cursor-pointer">
-                                                <MessageCircleQuestionMark />
-                                                Báo lỗi và góp ý
+                                                <Link
+                                                    className="flex items-center gap-2 w-[190px]"
+                                                    href="https://www.facebook.com/saru.an.169"
+                                                    target="_blank"
+                                                >
+                                                    <MessageCircleQuestionMark />
+                                                    Báo lỗi và góp ý
+                                                </Link>
                                             </DropdownMenuItem>
                                         </DropdownMenuGroup>
                                         <DropdownMenuSeparator />

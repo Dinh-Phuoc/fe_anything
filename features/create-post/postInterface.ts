@@ -23,7 +23,7 @@ export enum ReactionType {
 export interface PostAuthor {
     id: string
     userName: string
-    avatarUrl: string
+    avatarUrl?: string
 }
 
 export interface LinkInterface {
@@ -71,3 +71,4 @@ export const MAX_IMAGE_SIZE_MB = 5
 export const MAX_IMAGE_SIZE = 5 * 1024 * 1024
 export const IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp' as const
 export const MAX_CONTENT_LENGTH = 3000
+export const MAX_LINKS = 10

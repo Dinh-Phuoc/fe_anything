@@ -36,7 +36,7 @@ export const generateQueryParams = (clientQuery: ClientQuery): ClientQuery => {
     }
 }
 
-const defaultQuery: ClientQuery = {
+export const defaultQuery: ClientQuery = {
     query: {},
     search: '',
     sort: [],

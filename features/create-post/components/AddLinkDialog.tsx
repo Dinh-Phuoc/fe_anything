@@ -21,7 +21,7 @@ import {
 import { toast } from '@/components/ui/toast'
 import { cn } from '@/lib/utils'
 
-import { LinkInterface, PostLinkType } from '../postInterface'
+import { LinkInterface, MAX_LINKS, PostLinkType } from '../postInterface'
 import {
     Drawer,
     DrawerContent,
@@ -99,6 +99,14 @@ export default function AddLinkDialog({
     }
 
     const addRow = () => {
+        if (rows.length >= 10) {
+            toast.add({
+                title: `Bạn chỉ có thể thêm tối đa ${MAX_LINKS} liên kết.`,
+                description: 'Vui lòng xóa một số liên kết trước khi thêm mới.',
+                type: 'error',
+            })
+            return
+        }
         setRows((prev) => [...prev, makeLinkRow()])
     }
 
@@ -156,12 +164,24 @@ export default function AddLinkDialog({
 
     return (
         <ParentComponent open={open} onOpenChange={handleOpenChange}>
-            <ContentComponent className="sm:max-w-lg h-full">
+            <ContentComponent className="sm:max-w-lg max-sm:h-full">
                 <HeaderComponent>
-                    <TitleComponent>Thêm liên kết</TitleComponent>
+                    <TitleComponent>
+                        Thêm liên kết{' '}
+                        {rows.length >= MAX_LINKS && (
+                            <span className="text-destructive text-sm">
+                                (Tối đa {MAX_LINKS} liên kết)
+                            </span>
+                        )}
+                    </TitleComponent>
                 </HeaderComponent>
 
-                <div className={cn('space-y-3', !isDialog && 'h-full overflow-y-auto px-3')}>
+                <div
+                    className={cn(
+                        'space-y-3 overflow-y-auto',
+                        !isDialog ? 'h-full px-3' : 'max-h-100',
+                    )}
+                >
                     {rows.map((row) => (
                         <div key={row.id} className="flex items-start gap-2">
                             {/* URL */}
@@ -211,17 +231,15 @@ export default function AddLinkDialog({
                     ))}
 
                     {/* Thêm dòng mới */}
-                    <button
-                        type="button"
+                    <Button
                         onClick={addRow}
                         className={cn(
-                            'flex w-full items-center justify-center gap-2 rounded-md border-2 border-dashed p-2',
-                            'text-sm text-muted-foreground transition-colors',
-                            'hover:border-primary hover:text-primary',
+                            'w-full gap-2 border-2 border-dashed',
+                            'text-sm text-foreground transition-colors bg-white hover:bg-black/10 border-primary',
                         )}
                     >
                         + Thêm liên kết
-                    </button>
+                    </Button>
                 </div>
 
                 <FooterComponent className="gap-2">
