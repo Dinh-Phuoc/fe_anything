@@ -8,7 +8,7 @@ export class AuthApi extends BaseApi {
     }
 
     async getCsrfToken(): Promise<void> {
-        return this.get(`/csrf-token`)
+        return (await this.get(`/csrf-token`)) as void
     }
 
     async refreshToken(): Promise<void> {

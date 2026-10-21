@@ -15,12 +15,12 @@ export class AiChatApi extends BaseApi {
 
     /** Lấy danh sách conversations (page-based) */
     async getConversations(query?: ClientQuery): Promise<AiConversationListResponse> {
-        return await this.get(`/conversations`, { params: query })
+        return (await this.get(`/conversations`, { params: query })) as AiConversationListResponse
     }
 
     /** Lấy messages của 1 conversation (cursor-based, conversationId nằm trong query string) */
     async getMessages(query: ClientQuery): Promise<AiMessageListResponse> {
-        return await this.get(`/messages`, { params: query })
+        return (await this.get(`/messages`, { params: query })) as AiMessageListResponse
     }
 
     /** Tạo conversation mới */
