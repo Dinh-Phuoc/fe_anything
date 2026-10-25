@@ -39,6 +39,7 @@ export function useGetNotifications(clientQuery: ClientQuery) {
             }
             return undefined
         },
+        staleTime: 5 * 60 * 1000,
     })
 }
 

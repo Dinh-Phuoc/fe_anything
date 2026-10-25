@@ -11,7 +11,6 @@ import { signUpSchema, type SignUpInput } from '@/features/auth/authValidator'
 
 import { FieldError } from './components/FieldError'
 import { PasswordInput } from './components/PasswordInput'
-import { GoogleAuthButton } from './components/GoogleAuthButton'
 import {
     signUpEmailIcon,
     signUpEmailInput,
@@ -19,6 +18,7 @@ import {
     signUpSwitchModeTrigger,
 } from './style/signup.style'
 import { Mode } from './AuthScreen'
+import { GoogleAuthButton2 } from './components/GoogleAuthButton2'
 
 interface SignUpFormProps {
     onChangeModeAction: () => void
@@ -114,7 +114,7 @@ export function SignUpForm({ onChangeModeAction, onRegister, isPending }: SignUp
                 >
                     {isPending && <LoaderCircle className="animate-spin" />} Đăng ký
                 </Button>
-                <GoogleAuthButton mode={Mode.SIGN_UP} isProcessing={isPending} />
+                <GoogleAuthButton2 mode={Mode.SIGN_UP} isProcessing={isPending} />
             </form>
         </div>
     )

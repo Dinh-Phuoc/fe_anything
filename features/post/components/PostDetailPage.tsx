@@ -4,7 +4,7 @@ import EmptyData from '@/components/EmptyData'
 import PostSkeleton from '@/components/PostSkeleton'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { useGetPostById } from '@/lib/api/post/postQuery'
-import { useParams, useRouter } from 'next/navigation'
+import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { CreateComment, type CreateCommentRef } from './Comments/CreateComment'
 import CommentList from './Comments/CommentList'
@@ -21,6 +21,8 @@ export default function PostDetailPage() {
     const [replyState, setReplyState] = useState<ReplyState | null>(null)
     const { data, isLoading } = useGetPostById(postId as string, { enabled: !!postId })
     const post = data?.data
+    const searchParams = useSearchParams()
+    const isInternalRouter = searchParams.get('type') === 'internal'
     const router = useRouter()
     const commentRef = useRef<CreateCommentRef>(null)
     const scrollContainerRef = useRef<HTMLDivElement>(null)
@@ -35,7 +37,15 @@ export default function PostDetailPage() {
     const handleClose = (open: boolean) => {
         if (!open) {
             setOpen(false)
-            router.back()
+            if (isInternalRouter) {
+                router.back()
+            } else {
+                if (post?.author.id) {
+                    router.push(`/connoisseur/${post?.author.id}`)
+                } else {
+                    router.push('/')
+                }
+            }
         }
     }
 

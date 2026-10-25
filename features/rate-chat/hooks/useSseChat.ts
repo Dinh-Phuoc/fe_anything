@@ -70,21 +70,6 @@ export function useSseChat(args: UseSseChatArgs = {}) {
                 { ...payload, message: input },
                 controller.signal,
             )
-            console.log('🚀 ~ useSseChat ~ stream:', stream)
-
-            // if (!response.ok || !response.body) {
-            //     // Thử đọc body dạng JSON để lấy message lỗi từ BE
-            //     let errorMessage = `HTTP ${response.status}`
-            //     try {
-            //         const errorBody = await response.json()
-            //         errorMessage = errorBody?.message ?? errorBody?.error ?? errorMessage
-            //     } catch {
-            //         // Không parse được, giữ errorMessage mặc định
-            //     }
-            //     setStatus('error')
-            //     callbacksRef.current.onError?.(errorMessage)
-            //     return
-            // }
 
             const reader = stream.getReader()
             const decoder = new TextDecoder()

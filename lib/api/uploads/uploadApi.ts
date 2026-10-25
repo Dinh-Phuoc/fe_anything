@@ -1,16 +1,16 @@
 import { UploadResponse } from '@/interfaces/responseInterfaces'
 import { BaseApi } from '../baseApi'
-import { CheckFileExistsRequest, UploadFileRequest, UploadResult } from './uploadInterface'
+import { CheckFileExistsRequest, UploadResult } from './uploadInterface'
 
 export class UploadApi extends BaseApi {
     constructor() {
         super('/uploads')
     }
 
-    async uploadFile(payload: UploadFileRequest): Promise<UploadResponse<UploadResult>> {
+    async uploadFile(file: File): Promise<UploadResponse<UploadResult>> {
         const formData = new FormData()
 
-        formData.append('File', payload.file, payload.file.name)
+        formData.append('File', file, file.name)
         return await this.post(
             '/single',
             formData,

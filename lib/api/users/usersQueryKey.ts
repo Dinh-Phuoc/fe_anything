@@ -7,4 +7,5 @@ export enum UsersQueryKey {
     GET_FOLLOWING = 'get-following',
     GET_USER_POSTS = 'get-user-posts',
     GET_USER_BOOKMARKS = 'get-user-bookmarks',
+    UPDATE_PROFILE = 'update-profile',
 }

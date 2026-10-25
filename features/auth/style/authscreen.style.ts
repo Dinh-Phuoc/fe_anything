@@ -14,7 +14,7 @@ export const authShell = cn(
 export const authStoryPanel = cn(
     'border-spot-foreground text-spot-foreground col-span-4 min-h-0 bg-black',
     'border-b lg:h-full lg:border-x lg:border-b-0',
-    'hidden sm:block',
+    'block',
 )
 
 export const authStorySwiper = cn('h-52 sm:h-64 md:h-full lg:h-full')

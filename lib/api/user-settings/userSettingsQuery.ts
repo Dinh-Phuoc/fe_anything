@@ -16,6 +16,7 @@ export const useGetTourSettings = (options?: UseQueryOpts<TourSettings>) => {
     return useQuery<ReadResponse<TourSettings>, ApiErrorResponse>({
         queryKey: userSettingsQueryKeys.tourSettings,
         queryFn: () => userSettingsApi.getTourSettings(),
+        staleTime: Infinity,
         ...options,
     })
 }

@@ -1,7 +1,6 @@
 'use client'
 import Logo from '@/components/Logo'
 import { Button } from '@/components/ui/button'
-import { useLogout } from '@/lib/api/auth/authQuery'
 import useProfileStore from '@/stores/useProfileStore'
 import { useRouter } from 'next/navigation'
 import { siteHeaderWrapper } from './style'
@@ -15,11 +14,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import ProfileAvatar from '../auth/components/ProfileAvatar'
-import { toast } from '@/components/ui/toast'
 import { Fragment, useState } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
-import { UsersQueryKey } from '@/lib/api/users/usersQueryKey'
-import { AuthQueryKey } from '@/lib/api/auth/authQueryKey'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Spinner } from '@/components/ui/spinner'
 import { CircleUserRound, LogOut, MessageCircleQuestionMark } from 'lucide-react'
@@ -29,52 +24,13 @@ import { NotificationBell } from '@/features/notifications/NotificationBell'
 import { Tooltip } from '@/components/ui/tooltip'
 import { useMediaQuery } from 'react-responsive'
 import Link from 'next/link'
+import { useAuth } from '@/hooks/useAuth'
 export function SiteHeader() {
     const [isLoggingOut, setIsLoggingOut] = useState(false)
-    const { mutate: logout } = useLogout()
+    const { onLogout } = useAuth()
     const isMobile = useMediaQuery({ maxWidth: 768 })
-    const { profile, setProfile } = useProfileStore(
-        useShallow((state) => ({
-            profile: state.profile,
-            setProfile: state.setProfile,
-        })),
-    )
-    const queryClient = useQueryClient()
+    const { profile } = useProfileStore(useShallow((state) => ({ profile: state.profile })))
     const router = useRouter()
-
-    const handleLogout = () => {
-        setIsLoggingOut(true)
-        logout(undefined, {
-            onSuccess: () => {
-                // Clear profile NGAY trong store để UI đăng nhập hiển thị lập tức
-                setProfile(null)
-
-                // Huỷ mọi query profile đang chạy (tránh race ghi đè profile sau logout)
-                queryClient.cancelQueries({ queryKey: [UsersQueryKey.GET_PROFILE] })
-
-                // Xoá cache profile để chắc chắn không còn data cũ
-                queryClient.removeQueries({ queryKey: [UsersQueryKey.GET_PROFILE] })
-
-                // Refetch CSRF token để token cũ được thay bằng token mới từ BE
-                queryClient.invalidateQueries({ queryKey: [AuthQueryKey.CSRF_TOKEN] })
-
-                setIsLoggingOut(false)
-                router.push('/auth')
-                toast.add({
-                    description: 'Đăng xuất thành công',
-                    type: 'success',
-                })
-            },
-            onError: (error) => {
-                setIsLoggingOut(false)
-
-                toast.add({
-                    description: error.response?.data.message,
-                    type: 'error',
-                })
-            },
-        })
-    }
 
     return (
         <Fragment>
@@ -144,7 +100,13 @@ export function SiteHeader() {
                                             <Button
                                                 variant="ghost"
                                                 className="w-full h-10 justify-start text-red-500 hover:text-red-500"
-                                                onClick={handleLogout}
+                                                onClick={() =>
+                                                    onLogout({
+                                                        onProgress: () => setIsLoggingOut(true),
+                                                        onSuccess: () => setIsLoggingOut(false),
+                                                        onError: () => setIsLoggingOut(false),
+                                                    })
+                                                }
                                             >
                                                 <LogOut />
                                                 Đăng xuất

@@ -43,7 +43,7 @@ export function GoogleAuthButton({ mode, isProcessing }: GoogleAuthButtonProps) 
 
     const handleSuccess = (response: CredentialResponse) => {
         googleLogin(
-            { IdToken: response.credential as string },
+            { Code: response.credential as string },
             {
                 onSuccess: (response) => onLoginSuccess(response),
                 onError: (error) => {

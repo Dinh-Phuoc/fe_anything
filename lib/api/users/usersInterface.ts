@@ -24,3 +24,19 @@ export interface FollowerUser {
     avatarUrl: string
     isFollowing: boolean
 }
+
+export interface UpdateProfileRequest {
+    userName?: string
+    avatarUrl?: string
+}
+
+/**
+ * Shape của `ProfileResponseDto` trả về sau khi cập nhật profile.
+ */
+export interface ProfileInfo {
+    id: string
+    userName: string
+    email: string
+    createdAt: string
+    avatarUrl: string
+}

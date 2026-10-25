@@ -31,7 +31,9 @@ export interface CursorPaginatedResponse<T> extends BaseResponse {
 export interface WriteResponse<T = any> extends BaseResponse {
     data?: T
 }
+
 export interface UploadResponse<T> extends ReadResponse<T> {}
+
 export interface ErrorResponse extends BaseResponse {
     error: string
     errors?: string[]

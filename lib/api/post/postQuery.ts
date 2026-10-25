@@ -41,6 +41,7 @@ export const useGetPostById = (id: string, options?: UseQueryOpts<Post>) => {
     return useQuery<ReadResponse<Post>, ApiErrorResponse>({
         queryKey: postQueryKeys.postById(id),
         queryFn: () => postApi.getPostById(id),
+        staleTime: 5 * 60 * 1000,
         ...options,
     })
 }
@@ -66,6 +67,7 @@ export const useGetPostsInfinite = (clientQuery: ClientQuery, options?: UseInfin
             }),
         getNextPageParam: (lastPage) =>
             lastPage.cursorPagination.hasNext ? lastPage.cursorPagination.nextCursor : undefined,
+        staleTime: 5 * 60 * 1000,
         ...options,
     })
 }
@@ -90,6 +92,7 @@ export const useGetBookmarks = (clientQuery: ClientQuery, options?: { enabled?: 
         getNextPageParam: (lastPage) =>
             lastPage.cursorPagination.hasNext ? lastPage.cursorPagination.nextCursor : undefined,
         enabled: options?.enabled ?? true,
+        staleTime: 5 * 60 * 1000,
     })
 }
 
@@ -156,6 +159,7 @@ export const useGetCommentsByPostId = (
             } as GetPostCommentsRequest),
         getNextPageParam: (lastPage) =>
             lastPage.cursorPagination.hasNext ? lastPage.cursorPagination.nextCursor : undefined,
+        staleTime: 5 * 60 * 1000,
         ...options,
     })
 }
@@ -190,6 +194,7 @@ export const useGetRepliesByParentCommentId = (
             }),
         getNextPageParam: (lastPage) =>
             lastPage.cursorPagination.hasNext ? lastPage.cursorPagination.nextCursor : undefined,
+        staleTime: 5 * 60 * 1000,
         ...options,
     })
 }

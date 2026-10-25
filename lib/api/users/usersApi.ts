@@ -1,4 +1,4 @@
-import { UserProfile, FollowerUser } from './usersInterface'
+import { UserProfile, FollowerUser, UpdateProfileRequest, ProfileInfo } from './usersInterface'
 import { BaseApi } from '../baseApi'
 import {
     CursorPaginatedResponse,
@@ -78,6 +78,12 @@ export class UsersApi extends BaseApi {
             { params: query },
             { requireAuth: true },
         )) as CursorPaginatedResponse<Post>
+    }
+
+    async updateProfile(data: UpdateProfileRequest): Promise<WriteResponse<ProfileInfo>> {
+        return (await this.put(`/profile`, data, undefined, {
+            requireAuth: true,
+        })) as WriteResponse<ProfileInfo>
     }
 }
 

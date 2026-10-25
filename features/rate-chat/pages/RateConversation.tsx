@@ -36,10 +36,6 @@ export function RateConversation() {
 
     const newestMessage = messagesPages?.pages.flatMap((page) => page.data)
 
-    const handleRateConversation = () => {
-        console.log('rate conversation')
-    }
-
     const handleSelectConversation = (conversationId: string) => {
         router.push(`/inbox/${conversationId}`)
     }

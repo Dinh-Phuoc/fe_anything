@@ -10,5 +10,5 @@ export interface RegisterRequest {
 }
 
 export interface GoogleLoginRequest {
-    IdToken: string
+    Code: string
 }

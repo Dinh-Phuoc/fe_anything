@@ -33,6 +33,7 @@ import { toast } from '@/components/ui/toast'
 import { useQueryClient } from '@tanstack/react-query'
 import { UsersQueryKey } from '@/lib/api/users/usersQueryKey'
 import { useLoginSuccess } from './hooks/useLoginSuccess'
+import { useMediaQuery } from 'react-responsive'
 
 export enum Mode {
     SIGN_IN = 'sign-in',
@@ -59,6 +60,7 @@ export default function AuthScreen() {
     const { mutate: register, isPending: isRegisterPending } = useRegister()
     const onLoginSuccess = useLoginSuccess()
     const queryClient = useQueryClient()
+    const isMobile = useMediaQuery({ maxWidth: 767 })
 
     const router = useRouter()
     const changeMode = (nextMode: Mode) => {
@@ -106,91 +108,98 @@ export default function AuthScreen() {
             <Logo className="mb-6" />
             <main className={authMain}>
                 <section className={authShell}>
-                    <aside className={authAside}>
-                        <Button
-                            variant="ghost"
-                            onClick={() => router.push('/')}
-                            className={homeButton}
-                        >
-                            <Home className="size-6" />
-                            <span className="text-sm">Trang chủ</span>
-                        </Button>
-                        <nav aria-label="Chọn chế độ" className={authModeNav}>
-                            {tabModes.map((item) => (
-                                <Button
-                                    key={item.value}
-                                    type="button"
-                                    variant="ghost"
-                                    onClick={() => changeMode(item.value)}
-                                    className={authModeButtonClass(mode, item.value)}
-                                >
-                                    {mode === item.value ? (
-                                        <span className={authModeIndicator} />
-                                    ) : null}
-                                    {item.value === Mode.SIGN_IN ? item.icon : item.icon}
-                                    {item.label}
-                                </Button>
-                            ))}
-                        </nav>
-                    </aside>
+                    {!isMobile && (
+                        <aside className={authAside}>
+                            <Button
+                                variant="ghost"
+                                onClick={() => router.push('/')}
+                                className={homeButton}
+                            >
+                                <Home className="size-6" />
+                                <span className="text-sm">Trang chủ</span>
+                            </Button>
+                            <nav aria-label="Chọn chế độ" className={authModeNav}>
+                                {tabModes.map((item) => (
+                                    <Button
+                                        key={item.value}
+                                        type="button"
+                                        variant="ghost"
+                                        onClick={() => changeMode(item.value)}
+                                        className={authModeButtonClass(mode, item.value)}
+                                    >
+                                        {mode === item.value ? (
+                                            <span className={authModeIndicator} />
+                                        ) : null}
+                                        {item.value === Mode.SIGN_IN ? item.icon : item.icon}
+                                        {item.label}
+                                    </Button>
+                                ))}
+                            </nav>
+                        </aside>
+                    )}
 
-                    <div className={authStoryPanel}>
-                        <Swiper
-                            direction="vertical"
-                            allowTouchMove={false}
-                            speed={650}
-                            onSwiper={(swiper) => {
-                                storySwiper.current = swiper
-                            }}
-                            className={authStorySwiper}
-                        >
-                            <SwiperSlide>
-                                <div className={authStorySlide} style={{ gap: 0 }}>
-                                    <h1 className={authStoryTitle}>Chào mừng trở lại.</h1>
-                                    <DotLottieReact
-                                        src="/dynamic/welcome.lottie"
-                                        loop
-                                        autoplay
-                                        style={{ height: '50%', width: '200%' }}
-                                    />
-                                </div>
-                            </SwiperSlide>
-                            <SwiperSlide>
-                                <div className={authStorySlide}>
-                                    <h1 className={authStoryTitle}>Bắt đầu ngay hôm nay.</h1>
-                                    <DotLottieReact
-                                        src="/dynamic/signup.lottie"
-                                        loop
-                                        autoplay
-                                        style={{ height: '60%' }}
-                                    />
-                                </div>
-                            </SwiperSlide>
-                        </Swiper>
-                    </div>
+                    {!isMobile && (
+                        <div className={authStoryPanel}>
+                            <Swiper
+                                direction="vertical"
+                                allowTouchMove={false}
+                                speed={650}
+                                onSwiper={(swiper) => {
+                                    storySwiper.current = swiper
+                                }}
+                                className={authStorySwiper}
+                            >
+                                <SwiperSlide>
+                                    <div className={authStorySlide} style={{ gap: 0 }}>
+                                        <h1 className={authStoryTitle}>Chào mừng trở lại.</h1>
+                                        <DotLottieReact
+                                            src="/dynamic/welcome.lottie"
+                                            loop
+                                            autoplay
+                                            style={{ height: '50%', width: '200%' }}
+                                        />
+                                    </div>
+                                </SwiperSlide>
+                                <SwiperSlide>
+                                    <div className={authStorySlide}>
+                                        <h1 className={authStoryTitle}>Bắt đầu ngay hôm nay.</h1>
+                                        <DotLottieReact
+                                            src="/dynamic/signup.lottie"
+                                            loop
+                                            autoplay
+                                            style={{ height: '60%' }}
+                                        />
+                                    </div>
+                                </SwiperSlide>
+                            </Swiper>
+                        </div>
+                    )}
 
                     <div className={authFormsColumn}>
-                        <Tabs
-                            value={mode}
-                            onValueChange={setMode}
-                            className="mb-4 px-3 w-[100%] md:hidden"
-                        >
-                            <TabsList className="w-[100%]" style={{ height: 48 }}>
-                                {tabModes.map((item) => (
-                                    <TabsTrigger
-                                        key={item.value}
-                                        value={item.value}
-                                        className="h-[100%]"
-                                        onClick={() => changeMode(item.value)}
-                                    >
-                                        {item.label}
-                                    </TabsTrigger>
-                                ))}
-                            </TabsList>
-                        </Tabs>
+                        {isMobile && (
+                            <Tabs
+                                value={mode}
+                                onValueChange={setMode}
+                                className="mb-4 px-3 w-[100%] md:hidden"
+                            >
+                                <TabsList className="w-[100%]" style={{ height: 48 }}>
+                                    {tabModes.map((item) => (
+                                        <TabsTrigger
+                                            key={item.value}
+                                            value={item.value}
+                                            className="h-[100%]"
+                                            onClick={() => changeMode(item.value)}
+                                        >
+                                            {item.label}
+                                        </TabsTrigger>
+                                    ))}
+                                </TabsList>
+                            </Tabs>
+                        )}
 
                         <Swiper
                             speed={650}
+                            allowTouchMove={isMobile}
                             onSwiper={(swiper) => {
                                 formSwiper.current = swiper
                             }}

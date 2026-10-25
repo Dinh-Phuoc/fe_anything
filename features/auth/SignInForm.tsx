@@ -12,7 +12,6 @@ import { signInSchema, type SignInInput } from '@/features/auth/authValidator'
 import 'swiper/css'
 import { FieldError } from './components/FieldError'
 import { PasswordInput } from './components/PasswordInput'
-import { GoogleAuthButton } from './components/GoogleAuthButton'
 import {
     inputWrapper,
     signInEmailIcon,
@@ -21,6 +20,7 @@ import {
     signInSwitchModeTrigger,
 } from './style/signin.style'
 import { Mode } from './AuthScreen'
+import { GoogleAuthButton2 } from './components/GoogleAuthButton2'
 
 interface SignInFormProps {
     onChangeModeAction: () => void
@@ -93,7 +93,7 @@ export function SignInForm({ onChangeModeAction, onLogin, isPending }: SignInFor
                 <Button type="submit" size="lg" className="h-12 w-full rounded-md" disabled={false}>
                     {isPending && <LoaderCircle className="animate-spin" />} Đăng nhập
                 </Button>
-                <GoogleAuthButton mode={Mode.SIGN_IN} isProcessing={isPending} />
+                <GoogleAuthButton2 mode={Mode.SIGN_IN} isProcessing={isPending} />
             </form>
         </div>
     )

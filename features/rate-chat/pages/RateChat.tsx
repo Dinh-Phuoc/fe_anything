@@ -19,7 +19,7 @@
  *   - Stream kết thúc bằng `done` event có responseId.
  */
 
-import * as React from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { toast } from '@/components/ui/toast'
 import { Spinner } from '@/components/ui/spinner'
 import {
@@ -59,6 +59,7 @@ import useClientQuery from '@/hooks/useClientQuery'
 import { useConversationStorage } from '@/features/rate-chat/hooks/useConversationStorage'
 import { FaPlus } from 'react-icons/fa'
 import { MessageAnimated } from '../MessageAnimeted'
+import { TypingIndicator } from '../TypingIndicator'
 import { cn } from '@/lib/utils'
 import { useRouter } from 'next/navigation'
 
@@ -81,21 +82,21 @@ export function RateChat({ isMobile = false }: RateChatProps) {
         useConversationStorage()
 
     // 2. Lưu previousResponseId để gửi kèm cho BE trong các turn tiếp theo
-    const [previousResponseId, setPreviousResponseId] = React.useState<string | null>(null)
+    const [previousResponseId, setPreviousResponseId] = useState<string | null>(null)
 
     // 3. Messages đang hiển thị — kết hợp history (từ BE) + message đang stream
-    const [streamedMessages, setStreamedMessages] = React.useState<ChatMessageDisplay[]>([])
+    const [streamedMessages, setStreamedMessages] = useState<ChatMessageDisplay[]>([])
 
     // 4. Đang chờ tool_calls (giữa text và done) — dùng để hiển thị indicator
-    const [pendingToolCalls, setPendingToolCalls] = React.useState<
+    const [pendingToolCalls, setPendingToolCalls] = useState<
         Array<{ callId: string; functionName: string }>
     >([])
 
     // 5. State cho giới hạn tin nhắn
-    const [isMessageLimitReached, setIsMessageLimitReached] = React.useState(false)
+    const [isMessageLimitReached, setIsMessageLimitReached] = useState(false)
 
     // 6. State animation
-    const [presetId] = React.useState<MessageAnimationId>('fade')
+    const [presetId] = useState<MessageAnimationId>('fade')
     const preset = MESSAGE_ANIMATIONS[presetId]
 
     // ===== Fetch conversations =====
@@ -127,7 +128,7 @@ export function RateChat({ isMobile = false }: RateChatProps) {
     })
 
     // Map messages từ BE (mới nhất trước) → sắp xếp hiển thị tăng dần theo createdAt
-    const historyMessages: ChatMessageDisplay[] = React.useMemo(() => {
+    const historyMessages: ChatMessageDisplay[] = useMemo(() => {
         if (!messagesPages) return []
         const flat = messagesPages.pages.flatMap((p) => p.data)
         // BE trả DESC theo cursor; ta đảo để render đúng thứ tự chat
@@ -143,13 +144,13 @@ export function RateChat({ isMobile = false }: RateChatProps) {
     }, [messagesPages])
 
     // Hiển thị = history + streamed (streamed luôn ở cuối)
-    const displayMessages: ChatMessageDisplay[] = React.useMemo(
+    const displayMessages: ChatMessageDisplay[] = useMemo(
         () => [...historyMessages, ...streamedMessages],
         [historyMessages, streamedMessages],
     )
 
     // Reset stream state khi đổi conversation
-    React.useEffect(() => {
+    useEffect(() => {
         setStreamedMessages([])
         setPreviousResponseId(null)
         setPendingToolCalls([])
@@ -235,6 +236,26 @@ export function RateChat({ isMobile = false }: RateChatProps) {
 
     const isStreaming = streamStatus === 'streaming'
 
+    /**
+     * AI đã bắt đầu trả text chưa?
+     * - Chưa → hiển thị Typing Indicator (bubble "AI đang trả lời").
+     * - Rồi → bubble assistant đang stream đã đủ để thay thế indicator.
+     */
+    const hasAssistantText = useMemo(
+        () =>
+            streamedMessages.some(
+                (m) => m.role === ChatMessageRole.Assistant && m.text.trim().length > 0,
+            ),
+        [streamedMessages],
+    )
+
+    /**
+     * Chỉ hiện indicator khi đang streaming mà chưa có nội dung nào từ assistant.
+     * Khi đang chờ tool_calls thì indicator "Đang xử lý ... thao tác" đã đủ thông tin,
+     * nên không hiện cả hai cùng lúc.
+     */
+    const showTypingIndicator = isStreaming && !hasAssistantText && pendingToolCalls.length === 0
+
     // ===== Handlers =====
     const handleSend = (text: string) => {
         // Append user message ngay để UX phản hồi tức thì
@@ -271,7 +292,7 @@ export function RateChat({ isMobile = false }: RateChatProps) {
     const activeConversation = conversations.find((c) => c.id === selectedConversationId)
 
     // Check giới hạn tin nhắn khi load xong messages
-    React.useEffect(() => {
+    useEffect(() => {
         if (messagesPages && messagesPages.pages.length > 0) {
             if (
                 activeConversation?.messageCount &&
@@ -450,6 +471,8 @@ export function RateChat({ isMobile = false }: RateChatProps) {
                                                 assistantVariant="ghost"
                                             />
                                         ))}
+
+                                        {showTypingIndicator && <TypingIndicator />}
 
                                         {pendingToolCalls.length > 0 && (
                                             <div className="text-xs text-muted-foreground flex items-center gap-2 px-1">

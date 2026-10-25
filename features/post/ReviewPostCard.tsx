@@ -126,7 +126,7 @@ function ReviewPostCard({ post, classNames, onFocusTextarea, shouldRevokeFocus }
             onFocusTextarea?.()
             return
         }
-        router.push(`/connoisseur/${post.author.id}/${post.id}`)
+        router.push(`/connoisseur/${post.author.id}/${post.id}?type=internal`)
     }
 
     return (

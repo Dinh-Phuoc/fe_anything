@@ -13,7 +13,7 @@ import {
     ReadResponse,
     WriteResponse,
 } from '@/interfaces/responseInterfaces'
-import { UserProfile, FollowerUser } from './usersInterface'
+import { UserProfile, FollowerUser, UpdateProfileRequest, ProfileInfo } from './usersInterface'
 
 type UseGetProfileQueryOptions = Omit<
     UseQueryOptions<ReadResponse<UserProfile>, ApiErrorResponse>,
@@ -27,6 +27,7 @@ export const useGetProfile = (
     return useQuery<ReadResponse<UserProfile>, ApiErrorResponse>({
         queryKey: [UsersQueryKey.GET_PROFILE, params],
         queryFn: () => usersApi.getProfile(params),
+        staleTime: 5 * 60 * 1000,
         ...options,
     })
 }
@@ -35,6 +36,7 @@ export const useGetUserProfile = (userId: string, options?: UseGetProfileQueryOp
     return useQuery<ReadResponse<UserProfile>, ApiErrorResponse>({
         queryKey: [UsersQueryKey.GET_USER_PROFILE, userId],
         queryFn: () => usersApi.getUserProfile(userId),
+        staleTime: 5 * 60 * 1000,
         ...options,
     })
 }
@@ -68,6 +70,7 @@ export const useGetFollowers = (userId: string, options?: { enabled?: boolean })
         getNextPageParam: (lastPage) =>
             lastPage.cursorPagination.hasNext ? lastPage.cursorPagination.nextCursor : undefined,
         enabled: options?.enabled ?? true,
+        staleTime: 5 * 60 * 1000,
     })
 }
 
@@ -86,5 +89,13 @@ export const useGetFollowing = (userId: string, options?: { enabled?: boolean })
         getNextPageParam: (lastPage) =>
             lastPage.cursorPagination.hasNext ? lastPage.cursorPagination.nextCursor : undefined,
         enabled: options?.enabled ?? true,
+        staleTime: 5 * 60 * 1000,
+    })
+}
+
+export const useUpdateProfile = () => {
+    return useMutation<WriteResponse<ProfileInfo>, ApiErrorResponse, UpdateProfileRequest>({
+        mutationKey: [UsersQueryKey.UPDATE_PROFILE],
+        mutationFn: (request) => usersApi.updateProfile(request),
     })
 }
