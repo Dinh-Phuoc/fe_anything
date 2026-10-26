@@ -7,7 +7,7 @@ import { FaRegUser } from 'react-icons/fa'
 interface ProfileAvatarProps extends ComponentProps<typeof Button> {
     avatarUrl: string
     sizeAvatar?: 'sm' | 'md' | 'lg'
-    userName: string
+    userName: React.ReactNode
     onlyAvatar?: boolean
     rootClassName?: string
     avatarClassName?: string
@@ -37,7 +37,7 @@ function ProfileAvatar({
             <Avatar
                 className={cn(sizeClassName[sizeAvatar], 'rounded-full shrink-0', avatarClassName)}
             >
-                <AvatarImage src={avatarUrl} alt={userName} />
+                <AvatarImage src={avatarUrl} alt="avatar" />
                 <AvatarFallback>
                     <FaRegUser className="size-5" />
                 </AvatarFallback>

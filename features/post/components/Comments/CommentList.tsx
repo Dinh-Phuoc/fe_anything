@@ -54,7 +54,7 @@ function CommentList({ postId, onReplyToComment, scrollContainerRef }: CommentLi
     }
 
     if (comments.length === 0) {
-        return <EmptyData description="Chưa có đánh giá bài viết" className="pt-0" />
+        return <EmptyData description="Bài viết chưa có đánh giá" className="pt-0" />
     }
 
     return (
@@ -79,7 +79,7 @@ function CommentList({ postId, onReplyToComment, scrollContainerRef }: CommentLi
                                     {isFetchingNextPage && <AvatarTextSkeleton />}
                                 </div>
                             ) : (
-                                <div className="flex w-full flex-col pb-4">
+                                <div className="flex w-full flex-col pb-4 gap-2">
                                     <CommentItem
                                         comment={comment}
                                         onReplyToComment={handleReplyClick}

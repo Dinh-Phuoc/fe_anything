@@ -3,6 +3,7 @@ import { MAX_IMAGE_SIZE_MB, MAX_IMAGES } from '@/features/create-post/postInterf
 
 export enum TourName {
     CREATE_POST = 'create-post',
+    START_RATE = 'start-rate',
 }
 
 export enum CreatePostStep {
@@ -13,6 +14,10 @@ export enum CreatePostStep {
     STEP_5 = 'create-post-step-5',
     STEP_6 = 'create-post-step-6',
     STEP_7 = 'create-post-step-7',
+}
+
+export enum StartRateStep {
+    STEP_1 = 'start-rate-step-1',
 }
 
 export const tours = [
@@ -57,6 +62,19 @@ export const tours = [
                 title: 'Xác nhận tạo bài đánh giá',
                 content:
                     'Sau khi đã hoàn thành tất cả các bước, hãy nhấn nút "Tạo bài đánh giá" để tạo bài đánh giá của bạn.',
+            },
+        ],
+    },
+    {
+        id: TourName.START_RATE,
+        steps: [
+            {
+                id: StartRateStep.STEP_1,
+                title: 'Trò chuyện với AI để tạo bài viết',
+                content:
+                    'Đây là khung chat với AI của Rate Anything. Hãy mô tả trải nghiệm của bạn — AI sẽ giúp bạn viết bài đánh giá chỉ trong vài giây.',
+                side: 'left',
+                align: 'center',
             },
         ],
     },

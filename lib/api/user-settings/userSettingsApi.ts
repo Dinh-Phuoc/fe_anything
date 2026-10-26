@@ -4,11 +4,17 @@ import { ReadResponse, WriteResponse } from '@/interfaces/responseInterfaces'
 export interface TourSettings {
     hasCompletedCreatePostTour: boolean
     hasCompletedAiChatTour: boolean
+    hasCompletedStartRateTour: boolean
 }
 
+/**
+ * Payload cập nhật tour settings.
+ * Field nào không gửi đi (undefined) sẽ được BE giữ nguyên giá trị hiện tại.
+ */
 export interface UpdateTourSettingsRequest {
-    hasCompletedCreatePostTour: boolean
-    hasCompletedAiChatTour: boolean
+    hasCompletedCreatePostTour?: boolean
+    hasCompletedAiChatTour?: boolean
+    hasCompletedStartRateTour?: boolean
 }
 
 export class UserSettingsApi extends BaseApi {

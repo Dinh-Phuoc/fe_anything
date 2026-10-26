@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
 import { UsersQueryKey } from '@/lib/api/users/usersQueryKey'
 import { AuthQueryKey } from '@/lib/api/auth/authQueryKey'
+import { userSettingsQueryKeys } from '@/lib/api/user-settings/userSettingsQuery'
 export const useAuth = () => {
     const { mutate: logout } = useLogout()
     const setProfile = useProfileStore((state) => state.setProfile)
@@ -30,6 +31,10 @@ export const useAuth = () => {
 
                 // Xoá cache profile để chắc chắn không còn data cũ
                 queryClient.removeQueries({ queryKey: [UsersQueryKey.GET_PROFILE] })
+
+                // Xoá cache user-settings (tour settings) để user sau không bị dùng nhầm
+                // setting của user trước (staleTime = Infinity nên không tự refetch).
+                queryClient.removeQueries({ queryKey: userSettingsQueryKeys.tourSettings })
 
                 // Refetch CSRF token để token cũ được thay bằng token mới từ BE
                 queryClient.invalidateQueries({ queryKey: [AuthQueryKey.CSRF_TOKEN] })

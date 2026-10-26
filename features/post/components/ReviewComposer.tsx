@@ -25,7 +25,7 @@ export function ReviewComposer() {
 
     return (
         <>
-            <section className="sm:border-sand mb-2 max-lg:mt-2 sm:rounded-2xl sm:border bg-card p-3">
+            <section className="sm:border-sand mb-2 max-md:mt-2 sm:rounded-2xl sm:border bg-card p-3">
                 <div className="flex gap-3 items-center h-11">
                     {profile && (
                         <ProfileAvatar

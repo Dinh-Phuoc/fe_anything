@@ -67,7 +67,7 @@ export const useGetPostsInfinite = (clientQuery: ClientQuery, options?: UseInfin
             }),
         getNextPageParam: (lastPage) =>
             lastPage.cursorPagination.hasNext ? lastPage.cursorPagination.nextCursor : undefined,
-        staleTime: 5 * 60 * 1000,
+        staleTime: Infinity,
         ...options,
     })
 }

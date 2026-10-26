@@ -2,28 +2,25 @@
 
 import { TourProvider } from '@/components/ui/tour'
 import { tours, TourName } from '@/interfaces/tourContext'
-import {
-    useUpdateTourSettings,
-    useGetTourSettings,
-} from '@/lib/api/user-settings/userSettingsQuery'
+import { useUpdateTourSettings } from '@/lib/api/user-settings/userSettingsQuery'
 
 interface TourProviderWrapperProps {
     children: React.ReactNode
 }
 
 function TourProviderWrapper({ children }: TourProviderWrapperProps) {
-    const { data: tourSettingsData } = useGetTourSettings()
     const updateTourSettings = useUpdateTourSettings()
 
     const handleTourComplete = (tourId: string) => {
-        if (!tourSettingsData?.data) return
-
-        const currentSettings = tourSettingsData.data
-
         if (tourId === TourName.CREATE_POST) {
             updateTourSettings.mutate({
-                ...currentSettings,
                 hasCompletedCreatePostTour: true,
+            })
+        }
+
+        if (tourId === TourName.START_RATE) {
+            updateTourSettings.mutate({
+                hasCompletedStartRateTour: true,
             })
         }
         // Add other tour completions here as needed

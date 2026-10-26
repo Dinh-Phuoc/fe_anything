@@ -11,6 +11,7 @@ import { useCreateComment } from '@/lib/api/post/postQuery'
 import { toast } from '@/components/ui/toast'
 import { Rating } from '@/components/reui/rating'
 import { PostComment } from '@/features/create-post/postInterface'
+import { cn } from 'cn'
 
 // Schema cho comment thường (có rating, min 5 ký tự)
 const normalCommentSchema = z.object({
@@ -44,6 +45,7 @@ interface CreateCommentProps {
     postId: string
     replyState?: ReplyState | null
     onReplyChange?: (reply: ReplyState | null) => void
+    className?: string
 }
 
 type NormalCommentForm = z.infer<typeof normalCommentSchema>
@@ -51,7 +53,7 @@ type ReplyForm = z.infer<typeof replySchema>
 type CommentFormData = NormalCommentForm | ReplyForm
 
 export const CreateComment = forwardRef<CreateCommentRef, CreateCommentProps>(
-    ({ postId, replyState, onReplyChange }: CreateCommentProps, ref) => {
+    ({ postId, replyState, onReplyChange, className }: CreateCommentProps, ref) => {
         const profile = useProfileStore((state) => state.profile)
         const { mutate: createComment } = useCreateComment()
         const textareaRef = useRef<HTMLTextAreaElement>(null)
@@ -162,7 +164,7 @@ export const CreateComment = forwardRef<CreateCommentRef, CreateCommentProps>(
               formState.isSubmitting
 
         return (
-            <div className="border-t p-4 sticky bottom-0 bg-white">
+            <div className={cn('border-t p-4 sticky bottom-0 bg-white', className)}>
                 {/* Reply header */}
                 {isReplyMode && replyState && (
                     <div className="flex items-center justify-between mb-2 px-1">

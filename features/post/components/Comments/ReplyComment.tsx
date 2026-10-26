@@ -44,8 +44,12 @@ export const ReplyComment = ({ comment, onReplyToComment }: ReplyCommentProps) =
 
     const hasNext = data?.pages[-1]?.cursorPagination?.hasNext
 
+    if (comment.replyCount === 0) {
+        return null
+    }
+
     return (
-        <div className="flex flex-col justify-start ml-10">
+        <div className="flex flex-col justify-start ml-10 gap-2">
             {/* Replies section */}
             {isLoading ? (
                 <AvatarTextSkeleton length={3} rootClassName="mt-2" />
@@ -71,7 +75,7 @@ export const ReplyComment = ({ comment, onReplyToComment }: ReplyCommentProps) =
                     size="sm"
                     onClick={handleLoadReplies}
                     disabled={isLoading}
-                    className="text-xs mt-2 font-semibold text-gray-500 hover:text-gray-700 h-4 w-fit px-0"
+                    className="text-xs font-semibold text-gray-500 hover:text-gray-700 h-4 w-fit px-0"
                 >
                     <span className="w-7 h-[1px] bg-gray-300" />
                     {showAllReplies

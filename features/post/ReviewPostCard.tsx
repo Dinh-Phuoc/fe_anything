@@ -19,15 +19,16 @@ import { VscCommentDiscussionQuote } from 'react-icons/vsc'
 import { PostViewTracker } from '@/components/PostViewTracker'
 import useProfileStore from '@/stores/useProfileStore'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 
 type Props = {
     post: Post
     classNames?: string
-    onFocusTextarea?: () => void
-    shouldRevokeFocus?: boolean
+    // onFocusTextarea?: () => void
+    // shouldRevokeFocus?: boolean
 }
 
-function ReviewPostCard({ post, classNames, onFocusTextarea, shouldRevokeFocus }: Props) {
+function ReviewPostCard({ post, classNames }: Props) {
     const [clientPost, setClientPost] = useState<Post>(post)
     const router = useRouter()
     const { mutate: reactToPost } = useReactToPost()
@@ -122,10 +123,10 @@ function ReviewPostCard({ post, classNames, onFocusTextarea, shouldRevokeFocus }
     }, [])
 
     const handleComment = () => {
-        if (shouldRevokeFocus) {
-            onFocusTextarea?.()
-            return
-        }
+        // if (shouldRevokeFocus) {
+        //     onFocusTextarea?.()
+        //     return
+        // }
         router.push(`/connoisseur/${post.author.id}/${post.id}?type=internal`)
     }
 
@@ -141,7 +142,14 @@ function ReviewPostCard({ post, classNames, onFocusTextarea, shouldRevokeFocus }
 
             <ProfileAvatar
                 avatarUrl={clientPost.author?.avatarUrl}
-                userName={clientPost.author.userName}
+                userName={
+                    <Link
+                        href={`/connoisseur/${clientPost.author.id}`}
+                        className="text-md font-bold"
+                    >
+                        {clientPost.author.userName}
+                    </Link>
+                }
                 afterName={
                     <span className="text-muted-foreground text-xs">
                         {getTimeAgo(dayjs(clientPost.createdAt), { relativeDays: true })}

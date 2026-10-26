@@ -28,7 +28,7 @@ export function LeftRail() {
     ]
 
     return (
-        <aside className="hidden lg:block w-full sticky top-19">
+        <aside className="hidden lg:block w-full sticky top-18">
             <div className=" space-y-2 ">
                 <Link
                     href={`/connoisseur/${profile?.id}`}

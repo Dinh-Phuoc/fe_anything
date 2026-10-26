@@ -7,16 +7,19 @@ import { RoundedButton } from '@/components/RoundedButton'
 import { useGetUnreadCount } from '@/lib/api/notifications/notificationQuery'
 import { NotificationDropdown } from './NotificationDropdown'
 import NotificationBadge from '../../components/NotificationBadge'
+import { cn } from 'cn'
 
 export function NotificationBell({
     isDropdown = true,
     isButton = true,
-    sizeIcon = 'size-5',
+    sizeIcon = '',
+    sizeButton = 'size-8',
     badgeClassName = '',
 }: {
     isDropdown?: boolean
     isButton?: boolean
     sizeIcon?: string
+    sizeButton?: string
     badgeClassName?: string
 }) {
     const [isOpen, setIsOpen] = useState(false)
@@ -29,7 +32,7 @@ export function NotificationBell({
                 <Component
                     onClick={() => setIsOpen(!isOpen)}
                     variant={!isDropdown ? 'ghost' : 'default'}
-                    className="relative"
+                    className={cn('relative', isButton ? sizeButton : '')}
                     aria-label="Notifications"
                 >
                     <BiBell className={sizeIcon} />

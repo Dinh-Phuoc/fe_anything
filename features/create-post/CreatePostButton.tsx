@@ -11,7 +11,7 @@ export const CreatePostButton = () => {
     }
     return (
         <>
-            <RoundedButton onClick={handleOpenChange}>
+            <RoundedButton onClick={handleOpenChange} className="size-8">
                 <IoCreateOutline />
             </RoundedButton>
             {open && <CreatePostDialog open={open} onOpenChange={setOpen} />}

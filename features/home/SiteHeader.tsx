@@ -28,7 +28,7 @@ import { useAuth } from '@/hooks/useAuth'
 export function SiteHeader() {
     const [isLoggingOut, setIsLoggingOut] = useState(false)
     const { onLogout } = useAuth()
-    const isMobile = useMediaQuery({ maxWidth: 768 })
+    const isMobile = useMediaQuery({ maxWidth: 767 })
     const { profile } = useProfileStore(useShallow((state) => ({ profile: state.profile })))
     const router = useRouter()
 

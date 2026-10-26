@@ -9,7 +9,7 @@ export default function EmptyData({
     lottieClassName,
     descriptionClassName,
 }: {
-    description: string
+    description: React.ReactNode
     className?: string
     contentClassName?: string
     lottieClassName?: string
@@ -24,7 +24,7 @@ export default function EmptyData({
                     autoplay
                     className={lottieClassName}
                 />
-                <EmptyDescription className={cn('font-medium text-xl', descriptionClassName)}>
+                <EmptyDescription className={cn(descriptionClassName)}>
                     {description}
                 </EmptyDescription>
             </EmptyContent>

@@ -9,7 +9,7 @@ interface PostSkeletonProps {
 }
 export default function PostSkeleton({ classNames, quantity = 1 }: PostSkeletonProps) {
     return (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col mb-0 gap-3">
             {Array.from({ length: quantity }).map((_, index) => (
                 <Card className={cn('w-full', classNames)} key={index}>
                     <AvatarTextSkeleton rootClassName="px-3" />

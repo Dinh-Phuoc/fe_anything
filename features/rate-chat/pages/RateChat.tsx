@@ -62,6 +62,7 @@ import { MessageAnimated } from '../MessageAnimeted'
 import { TypingIndicator } from '../TypingIndicator'
 import { cn } from '@/lib/utils'
 import { useRouter } from 'next/navigation'
+import { StartRateStep } from '@/interfaces/tourContext'
 
 interface ChatMessageDisplay {
     id: string
@@ -304,13 +305,14 @@ export function RateChat({ isMobile = false }: RateChatProps) {
     }, [messagesPages, activeConversation?.messageCount])
 
     return (
-        <div className={cn('flex flex-col gap-4 w-full', !isMobile && 'sticky top-19')}>
+        <div className={cn('flex flex-col gap-4 w-full', !isMobile && 'sticky top-18')}>
             {/* ===== Card chính: khung chat ===== */}
             <Card
                 className={cn(
                     'pb-3 pt-1 mx-auto h-140 w-full gap-0 max-h-120',
                     isMobile && 'rounded-none max-h-full h-[100dvh]',
                 )}
+                data-tour-step-id={StartRateStep.STEP_1}
             >
                 <CardHeader
                     className={cn(
@@ -427,11 +429,11 @@ export function RateChat({ isMobile = false }: RateChatProps) {
                         <Empty className="h-full">
                             <EmptyHeader>
                                 <EmptyMedia variant="icon">
-                                    <MessageCircleDashedIcon />
+                                    <MessageCircleDashedIcon className="size-10" />
                                 </EmptyMedia>
-                                <EmptyTitle>Chưa có tin nhắn</EmptyTitle>
+                                <EmptyTitle>Bắt đầu hội thoại mới</EmptyTitle>
                                 <EmptyDescription>
-                                    Gửi tin nhắn đầu tiên để bắt đầu cuộc trò chuyện với AI.
+                                    Tạo bài đánh giá của bạn cùng Rate Assistant.
                                 </EmptyDescription>
                             </EmptyHeader>
                         </Empty>

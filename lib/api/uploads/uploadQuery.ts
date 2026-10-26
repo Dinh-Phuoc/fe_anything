@@ -1,9 +1,15 @@
 import { useMutation } from '@tanstack/react-query'
 import { UploadFileRequest, UploadResult } from './uploadInterface'
 import { uploadApi } from './uploadApi'
-import { ApiErrorResponse, UploadResponse } from '@/interfaces/responseInterfaces'
+import {
+    ApiErrorResponse,
+    createPayloadTooLargeError,
+    UploadResponse,
+} from '@/interfaces/responseInterfaces'
 import { UploadQueryKey } from './uploadQueryKey'
 import { computeFileHash } from '@/lib/utils'
+import { compressImage } from '@/lib/utils/image-compression'
+import { MAX_IMAGE_SIZE } from '@/features/create-post/postInterface'
 
 export const useUploadSingle = () => {
     return useMutation<UploadResponse<UploadResult>, ApiErrorResponse, UploadFileRequest>({
@@ -23,39 +29,6 @@ export const useUploadMultiple = () => {
         mutationKey: [UploadQueryKey.Multiple],
 
         mutationFn: async (files: File[]) => {
-            // const filesWithHash = await Promise.all(
-            //     files.map(async (file) => ({
-            //         file,
-            //         hashImage: await computeFileHash(file),
-            //     })),
-            // )
-
-            // const hashImages = filesWithHash.map(({ hashImage }) => hashImage)
-
-            // const checkFileExists = await uploadApi.checkFileExists({ hashImages })
-
-            // const existingHashes =
-            //     checkFileExists.data.length === 0
-            //         ? null
-            //         : new Set(checkFileExists.data.map((item) => item.hashImage))
-
-            // const fileNeedUpload =
-            //     existingHashes === null
-            //         ? filesWithHash.map(({ file }) => file)
-            //         : filesWithHash
-            //               .filter(({ hashImage }) => !existingHashes.has(hashImage))
-            //               .map(({ file }) => file)
-
-            // if (fileNeedUpload.length === 0) {
-            //     return checkFileExists
-            // }
-
-            // const response = await uploadApi.uploadMultipleFiles(fileNeedUpload)
-
-            // return {
-            //     ...response,
-            //     data: [...response.data, ...checkFileExists.data],
-            // }
             return handleUpload(
                 files,
                 (files): Promise<UploadResponse<UploadResult[]>> =>
@@ -106,15 +79,24 @@ const handleUpload = async (
             : checkFileExists
     }
 
+    const compressedFile = await Promise.all(
+        fileNeedUpload.map(async (file) => compressImage(file)),
+    )
+
+    const oversized = compressedFile.filter((f) => f.size > MAX_IMAGE_SIZE)
+    if (oversized.length > 0) {
+        throw createPayloadTooLargeError(oversized)
+    }
+
     if (files instanceof File) {
-        const response = (await cb(fileNeedUpload[0])) as UploadResponse<UploadResult>
+        const response = (await cb(compressedFile[0])) as UploadResponse<UploadResult>
         return {
             ...response,
             data: response.data,
         }
     }
 
-    const response = (await cb(fileNeedUpload)) as UploadResponse<UploadResult[]>
+    const response = (await cb(compressedFile)) as UploadResponse<UploadResult[]>
 
     return {
         ...response,

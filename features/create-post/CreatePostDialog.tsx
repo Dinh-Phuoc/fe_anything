@@ -94,7 +94,6 @@ export default function CreatePostDialog({
     const uploadMultiple = useUploadMultiple()
     const [links, setLinks] = useState<LinkInterface[]>([])
     const [selectedFiles, setSelectedFiles] = useState<FileWithPreview[]>([])
-    const [isUploading, setIsUploading] = useState(false)
     const [linkDialogOpen, setLinkDialogOpen] = useState(false)
     const fileInputRef = useRef<HTMLInputElement>(null)
     const tour = useTour()
@@ -150,7 +149,7 @@ export default function CreatePostDialog({
 
     const createPostMutation = useCreatePost()
 
-    const isPending = isUploading || createPostMutation.isPending
+    const isPending = createPostMutation.isPending
 
     const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const files = Array.from(e.target.files ?? [])
@@ -199,7 +198,6 @@ export default function CreatePostDialog({
 
     const onSubmit = async (data: CreatePostForm) => {
         try {
-            setIsUploading(true)
             const files = selectedFiles
                 .map((item) => item.file)
                 .filter((file): file is File => file instanceof File)
@@ -237,8 +235,6 @@ export default function CreatePostDialog({
                 title: errorResponse.response.data.message ?? 'Đã xảy ra lỗi. Vui lòng thử lại.',
                 type: 'error',
             })
-        } finally {
-            setIsUploading(false)
         }
     }
 
@@ -481,12 +477,14 @@ export default function CreatePostDialog({
                                 size="lg"
                                 data-tour-step-id={CreatePostStep.STEP_7}
                             >
-                                {isPending && <Spinner className="size-4" />}
-                                {isUploading
-                                    ? 'Đang upload ảnh...'
-                                    : createPostMutation.isPending
-                                      ? 'Đang đăng bài...'
-                                      : 'Đăng bài'}
+                                {isPending ? (
+                                    <span className="flex items-center gap-2">
+                                        <Spinner className="size-4" />
+                                        Đang đăng bài...
+                                    </span>
+                                ) : (
+                                    'Đăng bài'
+                                )}
                             </Button>
                         </div>
                     </ContentComponent>

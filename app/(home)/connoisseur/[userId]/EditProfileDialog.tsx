@@ -25,6 +25,7 @@ import { UsersQueryKey } from '@/lib/api/users/usersQueryKey'
 import { useUploadSingle } from '@/lib/api/uploads/uploadQuery'
 import useProfileStore from '@/stores/useProfileStore'
 import { FaRegUser } from 'react-icons/fa'
+import { MAX_IMAGE_SIZE_MB } from '@/features/create-post/postInterface'
 
 const MAX_LENGTH_USERNAME = 20
 const MIN_LENGTH_USERNAME = 6
@@ -215,7 +216,7 @@ export function EditProfileDialog({
                             <p className="text-xs text-destructive">{avatarError}</p>
                         ) : (
                             <p className="text-xs text-muted-foreground">
-                                JPG, PNG hoặc WEBP. Tối đa 5MB.
+                                JPG, PNG hoặc WEBP. Tối đa {MAX_IMAGE_SIZE_MB}MB.
                             </p>
                         )}
                     </div>
