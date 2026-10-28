@@ -1,3 +1,4 @@
+import { ChatStreamPayload } from '../ai-chat/aiChatInterface'
 import { BaseApi } from '../baseApi'
 
 export class LlmApi extends BaseApi {
@@ -5,7 +6,7 @@ export class LlmApi extends BaseApi {
         super('/ai')
     }
 
-    async chatStream(request: any, signal) {
+    async chatStream(request: ChatStreamPayload, signal) {
         return this.post(
             `/chat-stream`,
             request,

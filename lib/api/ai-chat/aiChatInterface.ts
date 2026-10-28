@@ -61,8 +61,9 @@ export interface CreateAiConversationPayload {
 /** Payload gửi message stream (BE: ChatRequestDto) */
 export interface ChatStreamPayload {
     previousResponseId: string | null
-    conversationId: string | null
+    conversationId?: string | null
     message: string
+    isRetry?: boolean
 }
 
 /** Các loại event SSE backend gửi về */

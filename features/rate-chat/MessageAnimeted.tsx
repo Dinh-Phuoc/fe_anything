@@ -10,6 +10,8 @@ import { MessageScrollerItem } from '@/components/ui/message-scroller'
 import { Bubble, BubbleContent } from '@/components/ui/bubble'
 import { Message, MessageContent } from '@/components/ui/message'
 import { ChatMessageRole } from '@/lib/api/ai-chat/aiChatInterface'
+import { FiRotateCcw } from 'react-icons/fi'
+import { cn } from 'cn'
 type MessageAnimatedPart = {
     content?: unknown
     type: string
@@ -27,13 +29,18 @@ const MotionMessageScrollerItem = motion.create(MessageScrollerItem)
 
 function MessageAnimated({
     message,
+    errorMessage,
     animationPreset = MESSAGE_ANIMATIONS['slide-up'],
     assistantVariant = 'ghost',
     scrollAnchor,
     userVariant = 'muted',
+    onRetry,
     ...props
 }: Omit<
-    React.ComponentProps<typeof MotionMessageScrollerItem>,
+    React.ComponentProps<typeof MotionMessageScrollerItem> & {
+        errorMessage?: boolean
+        onRetry?: (messageText: string) => void
+    },
     'animate' | 'children' | 'exit' | 'initial' | 'messageId' | 'variants'
 > & {
     animationPreset?: MessageAnimationPreset
@@ -56,9 +63,11 @@ function MessageAnimated({
                 {...props}
             >
                 <MessageAnimatedRow
+                    errorMessage={errorMessage}
                     message={message}
                     assistantVariant={assistantVariant}
                     userVariant={userVariant}
+                    onRetry={onRetry}
                 />
             </MotionMessageScrollerItem>
         )
@@ -81,10 +90,14 @@ function MessageAnimated({
 }
 
 function MessageAnimatedRow({
+    errorMessage,
+    onRetry,
     message,
     assistantVariant,
     userVariant,
 }: {
+    errorMessage?: boolean
+    onRetry?: (messageText: string) => void
     assistantVariant: React.ComponentProps<typeof Bubble>['variant']
     message: MessageAnimatedMessage
     userVariant: React.ComponentProps<typeof Bubble>['variant']
@@ -92,21 +105,61 @@ function MessageAnimatedRow({
     const isUserMessage = message.role === ChatMessageRole.User
     const parts = getMessageAnimatedContentParts(message)
 
+    const handleRetry = (messageText: string) => {
+        onRetry?.(messageText)
+    }
+
     return (
-        <Message align={isUserMessage ? 'end' : 'start'}>
-            <MessageContent>
-                {parts.map((part) => {
-                    if (part.type === 'reasoning') {
-                        return (
-                            <div
-                                key={part.key}
-                                className="w-full border-l-2 border-muted-foreground/30 pl-3 text-muted-foreground"
-                            >
-                                <div className="mb-1 flex items-center gap-1.5 text-xs font-medium">
-                                    <BrainIcon className="size-3.5" />
-                                    Reasoning
+        <>
+            <Message align={isUserMessage ? 'end' : 'start'}>
+                <MessageContent>
+                    {parts.map((part) => {
+                        if (part.type === 'reasoning') {
+                            return (
+                                <div
+                                    key={part.key}
+                                    className="w-full border-l-2 border-muted-foreground/30 pl-3 text-muted-foreground"
+                                >
+                                    <div className="mb-1 flex items-center gap-1.5 text-xs font-medium">
+                                        <BrainIcon className="size-3.5" />
+                                        Reasoning
+                                    </div>
+                                    <div className="space-y-1.5 text-sm">
+                                        <ReactMarkdown
+                                            components={{
+                                                a: ({ href, children }) => (
+                                                    <a
+                                                        href={href}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="font-medium text-primary underline underline-offset-4 hover:opacity-80 transition-opacity"
+                                                    >
+                                                        {children}
+                                                    </a>
+                                                ),
+                                            }}
+                                            remarkPlugins={[remarkGfm]}
+                                        >
+                                            {part.text}
+                                        </ReactMarkdown>
+                                    </div>
                                 </div>
-                                <div className="space-y-1.5 text-sm">
+                            )
+                        }
+
+                        return (
+                            <Bubble
+                                key={part.key}
+                                variant={isUserMessage ? userVariant : assistantVariant}
+                            >
+                                <BubbleContent
+                                    className={cn(
+                                        'space-y-2',
+                                        errorMessage &&
+                                            !isUserMessage &&
+                                            'border-destructive bg-destructive text-destructive',
+                                    )}
+                                >
                                     <ReactMarkdown
                                         components={{
                                             a: ({ href, children }) => (
@@ -124,40 +177,23 @@ function MessageAnimatedRow({
                                     >
                                         {part.text}
                                     </ReactMarkdown>
-                                </div>
-                            </div>
+                                </BubbleContent>
+                            </Bubble>
                         )
-                    }
-
-                    return (
-                        <Bubble
-                            key={part.key}
-                            variant={isUserMessage ? userVariant : assistantVariant}
-                        >
-                            <BubbleContent className="space-y-2">
-                                <ReactMarkdown
-                                    components={{
-                                        a: ({ href, children }) => (
-                                            <a
-                                                href={href}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="font-medium text-primary underline underline-offset-4 hover:opacity-80 transition-opacity"
-                                            >
-                                                {children}
-                                            </a>
-                                        ),
-                                    }}
-                                    remarkPlugins={[remarkGfm]}
-                                >
-                                    {part.text}
-                                </ReactMarkdown>
-                            </BubbleContent>
-                        </Bubble>
-                    )
-                })}
-            </MessageContent>
-        </Message>
+                    })}
+                </MessageContent>
+            </Message>
+            {errorMessage && isUserMessage && (
+                <div className="flex justify-end">
+                    <button
+                        onClick={() => handleRetry(message.text)}
+                        className="text-destructive text-sm mt-2 mr-1 flex justify-end items-center gap-1 cursor-pointer"
+                    >
+                        <FiRotateCcw /> Thử lại
+                    </button>
+                </div>
+            )}
+        </>
     )
 }
 

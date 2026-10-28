@@ -19,7 +19,7 @@
  *   - Stream kết thúc bằng `done` event có responseId.
  */
 
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo, useEffect, Fragment } from 'react'
 import { toast } from '@/components/ui/toast'
 import { Spinner } from '@/components/ui/spinner'
 import {
@@ -63,6 +63,7 @@ import { TypingIndicator } from '../TypingIndicator'
 import { cn } from '@/lib/utils'
 import { useRouter } from 'next/navigation'
 import { StartRateStep } from '@/interfaces/tourContext'
+import { Skeleton } from '@/components/ui/skeleton'
 
 interface ChatMessageDisplay {
     id: string
@@ -270,12 +271,19 @@ export function RateChat({ isMobile = false }: RateChatProps) {
 
         // Gọi SSE stream — nếu chưa có conversation, BE tự tạo mới.
         sendStream({
-            input: text,
-            payload: {
-                previousResponseId,
-                conversationId: selectedConversationId,
-                message: text,
-            },
+            previousResponseId,
+            conversationId: selectedConversationId,
+            message: text,
+            isRetry: false,
+        })
+    }
+
+    const handleRetry = (messageText: string) => {
+        sendStream({
+            previousResponseId,
+            conversationId: selectedConversationId,
+            message: messageText,
+            isRetry: true,
         })
     }
 
@@ -421,9 +429,17 @@ export function RateChat({ isMobile = false }: RateChatProps) {
                 </CardHeader>
                 <CardContent className="min-h-0 flex-1 overflow-hidden p-0">
                     {isMessagesLoading ? (
-                        <div className="h-full flex items-center justify-center text-sm text-muted-foreground gap-2">
-                            <Spinner className="size-4" />
-                            <span>Đang tải tin nhắn...</span>
+                        <div className="flex flex-col gap-2 p-4">
+                            {Array.from({ length: 5 }).map((_, index) => (
+                                <Fragment key={index}>
+                                    <Skeleton
+                                        className={cn(
+                                            'w-[80%]',
+                                            index % 2 === 0 ? 'self-start h-18' : 'self-end h-9',
+                                        )}
+                                    />
+                                </Fragment>
+                            ))}
                         </div>
                     ) : displayMessages.length === 0 ? (
                         <Empty className="h-full">
@@ -460,19 +476,28 @@ export function RateChat({ isMobile = false }: RateChatProps) {
                                             </div>
                                         )} */}
 
-                                        {displayMessages.map((message) => (
-                                            <MessageAnimated
-                                                key={message.id}
-                                                message={{
-                                                    id: message.id,
-                                                    role: message.role,
-                                                    text: message.text,
-                                                }}
-                                                animationPreset={preset}
-                                                userVariant="muted"
-                                                assistantVariant="ghost"
-                                            />
-                                        ))}
+                                        {displayMessages.map((message, index) => {
+                                            const isErrorMessage =
+                                                index === displayMessages.length - 1 &&
+                                                message.role === ChatMessageRole.User &&
+                                                !isStreaming
+
+                                            return (
+                                                <MessageAnimated
+                                                    key={message.id}
+                                                    message={{
+                                                        id: message.id,
+                                                        role: message.role,
+                                                        text: message.text,
+                                                    }}
+                                                    errorMessage={isErrorMessage}
+                                                    animationPreset={preset}
+                                                    userVariant="muted"
+                                                    assistantVariant="ghost"
+                                                    onRetry={handleRetry}
+                                                />
+                                            )
+                                        })}
 
                                         {showTypingIndicator && <TypingIndicator />}
 

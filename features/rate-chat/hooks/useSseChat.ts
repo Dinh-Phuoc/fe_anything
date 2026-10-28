@@ -38,11 +38,6 @@ interface UseSseChatArgs {
     onError?: (message: string) => void
 }
 
-interface SseSendArgs {
-    input: string
-    payload: ChatStreamPayload
-}
-
 export function useSseChat(args: UseSseChatArgs = {}) {
     const [status, setStatus] = useState<SseStatus>('idle')
     const abortRef = useRef<AbortController | null>(null)
@@ -57,68 +52,73 @@ export function useSseChat(args: UseSseChatArgs = {}) {
         setStatus('idle')
     }, [])
 
-    const send = useCallback(async ({ input, payload }: SseSendArgs) => {
-        // Hủy stream cũ trước khi bắt đầu stream mới
-        abortRef.current?.abort()
+    const send = useCallback(
+        async ({ previousResponseId, conversationId, message, isRetry }: ChatStreamPayload) => {
+            // Hủy stream cũ trước khi bắt đầu stream mới
+            abortRef.current?.abort()
 
-        const controller = new AbortController()
-        abortRef.current = controller
-        setStatus('streaming')
+            const controller = new AbortController()
+            abortRef.current = controller
+            setStatus('streaming')
 
-        try {
-            const stream: any = await llmApi.chatStream(
-                { ...payload, message: input },
-                controller.signal,
-            )
+            try {
+                const stream: any = await llmApi.chatStream(
+                    { previousResponseId, conversationId, message, isRetry },
+                    controller.signal,
+                )
 
-            const reader = stream.getReader()
-            const decoder = new TextDecoder()
-            let buffer = ''
+                const reader = stream.getReader()
+                const decoder = new TextDecoder()
+                let buffer = ''
 
-            while (true) {
-                const { value, done } = await reader.read()
-                if (done) break
+                while (true) {
+                    const { value, done } = await reader.read()
+                    if (done) break
 
-                buffer += decoder.decode(value, { stream: true })
+                    buffer += decoder.decode(value, { stream: true })
 
-                // Tách theo event SSE: mỗi event kết thúc bằng "\n\n"
-                let separatorIndex: number
-                while ((separatorIndex = buffer.indexOf('\n\n')) !== -1) {
-                    const rawEvent = buffer.slice(0, separatorIndex)
-                    buffer = buffer.slice(separatorIndex + 2)
+                    // Tách theo event SSE: mỗi event kết thúc bằng "\n\n"
+                    let separatorIndex: number
+                    while ((separatorIndex = buffer.indexOf('\n\n')) !== -1) {
+                        const rawEvent = buffer.slice(0, separatorIndex)
+                        buffer = buffer.slice(separatorIndex + 2)
 
-                    const dataLine = rawEvent.split('\n').find((line) => line.startsWith('data:'))
+                        const dataLine = rawEvent
+                            .split('\n')
+                            .find((line) => line.startsWith('data:'))
 
-                    if (!dataLine) continue
+                        if (!dataLine) continue
 
-                    const json = dataLine.slice(5).trim()
-                    if (!json) continue
+                        const json = dataLine.slice(5).trim()
+                        if (!json) continue
 
-                    try {
-                        const parsed = JSON.parse(json)
-                        handleSseEvent(parsed, callbacksRef.current)
-                    } catch {
-                        // Bỏ qua chunk JSON không hợp lệ
+                        try {
+                            const parsed = JSON.parse(json)
+                            handleSseEvent(parsed, callbacksRef.current)
+                        } catch {
+                            // Bỏ qua chunk JSON không hợp lệ
+                        }
                     }
                 }
-            }
 
-            setStatus('idle')
-        } catch (err: any) {
-            // Client abort — không báo lỗi
-            if (err?.name === 'AbortError' || controller.signal.aborted) {
                 setStatus('idle')
-                return
-            }
+            } catch (err: any) {
+                // Client abort — không báo lỗi
+                if (err?.name === 'AbortError' || controller.signal.aborted) {
+                    setStatus('idle')
+                    return
+                }
 
-            setStatus('error')
-            callbacksRef.current.onError?.(err?.message || 'Có lỗi xảy ra khi kết nối AI.')
-        } finally {
-            if (abortRef.current === controller) {
-                abortRef.current = null
+                setStatus('error')
+                callbacksRef.current.onError?.(err?.message || 'Có lỗi xảy ra khi kết nối AI.')
+            } finally {
+                if (abortRef.current === controller) {
+                    abortRef.current = null
+                }
             }
-        }
-    }, [])
+        },
+        [],
+    )
 
     return { send, abort, status }
 }
