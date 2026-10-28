@@ -1,58 +1,39 @@
-import { cn } from 'cn'
-import { Skeleton } from './ui/skeleton'
+import { Skeleton } from '@/components/ui/skeleton'
 
-interface ProfileSkeletonProps {
-    /** Hiển thị skeleton nút sửa (chỉ khi xem trang của chính mình). */
-    isOwnProfile?: boolean
-    /** Hiển thị skeleton nút theo dõi (chỉ khi xem trang người khác và đã đăng nhập). */
+interface ProfileHeaderSkeletonProps {
+    /** Hiển thị skeleton cho nút Theo dõi (khi xem profile người khác) */
     showFollowButton?: boolean
-    /** Hiển thị skeleton nút đăng xuất (chỉ hiện trên mobile). */
-    showLogoutButton?: boolean
 }
 
-/** Kích thước giả lập theo đúng nội dung thật: số liệu (font-bold) + nhãn (text-xs). */
-const STATS = [
-    { key: 'followers', valueWidth: 'w-8', labelWidth: 'w-20' },
-    { key: 'following', valueWidth: 'w-8', labelWidth: 'w-20' },
-    { key: 'posts', valueWidth: 'w-6', labelWidth: 'w-12' },
-]
-
-export default function ProfileSkeleton({
-    isOwnProfile = false,
-    showFollowButton = false,
-    showLogoutButton = false,
-}: ProfileSkeletonProps) {
+export default function ProfileSkeleton({ showFollowButton = true }: ProfileHeaderSkeletonProps) {
     return (
-        <div className="relative flex flex-col items-center gap-4 text-center bg-white rounded-lg border p-4">
-            {/* Avatar + nút sửa */}
-            <div className="relative">
-                <Skeleton className="size-24 rounded-full" />
-
-                {isOwnProfile && (
-                    <Skeleton className="absolute -bottom-1 -right-1 size-7 rounded-full" />
-                )}
+        <div className="relative flex flex-col items-center gap-2 text-center bg-white border p-4">
+            {/* Header: userName */}
+            <div className="flex items-center justify-between w-full">
+                <div className="w-8" />
+                <div className="flex justify-center items-center w-full">
+                    <Skeleton className="h-6 w-32" />
+                </div>
+                <div className="w-8" />
             </div>
 
-            {/* Tên người dùng */}
-            <div className="flex flex-col items-center gap-1">
-                <Skeleton className="h-7 w-40" />
+            <div className="flex items-center gap-4">
+                {/* Avatar */}
+                <Skeleton className="size-16 rounded-full" />
+
+                {/* Stats */}
+                <div className="flex gap-6">
+                    {[0, 1, 2].map((i) => (
+                        <div key={i} className="flex flex-col items-center gap-1.5">
+                            <Skeleton className="h-5 w-8" />
+                            <Skeleton className="h-3 w-16" />
+                        </div>
+                    ))}
+                </div>
             </div>
 
-            {/* Stats */}
-            <div className="flex gap-6">
-                {STATS.map((stat) => (
-                    <div key={stat.key} className="flex flex-col items-center">
-                        <Skeleton className={cn('h-6', stat.valueWidth)} />
-                        <Skeleton className={cn('h-4', stat.labelWidth)} />
-                    </div>
-                ))}
-            </div>
-
-            {/* Nút theo dõi */}
-            {showFollowButton && <Skeleton className="h-8 w-full max-w-xs" />}
-
-            {/* Nút đăng xuất */}
-            {showLogoutButton && <Skeleton className="absolute right-3 top-3 size-8 rounded-lg" />}
+            {/* Follow Button */}
+            {showFollowButton && <Skeleton className="h-9 w-full max-w-xs mt-2 rounded-md" />}
         </div>
     )
 }

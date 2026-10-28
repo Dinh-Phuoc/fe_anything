@@ -6,6 +6,7 @@ import useClientQuery, { ClientQueryProps } from '@/hooks/useClientQuery'
 import { useGetPostsInfinite } from '@/lib/api/post/postQuery'
 import PostSkeleton from '@/components/PostSkeleton'
 import EmptyData from '@/components/EmptyData'
+import { Skeleton } from '@/components/ui/skeleton'
 
 interface MainContentProps {
     queryOptions?: ClientQueryProps
@@ -25,7 +26,13 @@ export default function NewsFeed({
 
     if (isLoading) {
         return (
-            <main className="space-y-5 w-full max-md:mt-3">
+            <main className="w-full">
+                <div className="sm:border-sand mb-2 max-md:mt-2 sm:rounded-2xl sm:border bg-card p-3">
+                    <div className="flex gap-3 items-center h-11 bg-white w-full">
+                        <Skeleton className="h-8 w-8 shrink-0 rounded-full" />
+                        <Skeleton className="h-10 w-full rounded-lg" />
+                    </div>
+                </div>
                 <PostSkeleton quantity={5} classNames="max-md:rounded-none" />
             </main>
         )

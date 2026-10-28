@@ -12,13 +12,11 @@ import { Button } from '@/components/ui/button'
 import {
     Dialog,
     DialogContent,
-    DialogDescription,
     DialogFooter,
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { toast } from '@/components/ui/toast'
 import { useUpdateProfile } from '@/lib/api/users/usersQuery'
 import { UsersQueryKey } from '@/lib/api/users/usersQueryKey'
@@ -77,6 +75,8 @@ export function EditProfileDialog({
         resolver: zodResolver(updateProfileSchema),
         defaultValues: { userName: currentUserName },
     })
+
+    const isDisabled = form.watch('userName') === currentUserName && avatarFile === null
 
     // Đồng bộ lại form mỗi khi mở dialog với dữ liệu mới nhất.
     useEffect(() => {
@@ -176,9 +176,6 @@ export function EditProfileDialog({
             <DialogContent className="sm:max-w-md">
                 <DialogHeader>
                     <DialogTitle>Cập nhật thông tin tài khoản</DialogTitle>
-                    <DialogDescription>
-                        Thay đổi ảnh đại diện và tên người dùng của bạn.
-                    </DialogDescription>
                 </DialogHeader>
 
                 <form onSubmit={handleSubmit} className="flex flex-col gap-5">
@@ -222,8 +219,7 @@ export function EditProfileDialog({
                     </div>
 
                     {/* UserName */}
-                    <div className="flex flex-col gap-2">
-                        <Label htmlFor="edit-profile-username">Tên người dùng</Label>
+                    <div className="flex flex-col gap-2 w-full justify-center items-center">
                         <div className="relative">
                             <User className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                             <Input
@@ -251,7 +247,7 @@ export function EditProfileDialog({
                         >
                             Hủy
                         </Button>
-                        <Button type="submit" disabled={isPending}>
+                        <Button type="submit" disabled={isPending || isDisabled}>
                             {isPending && <LoaderCircle className="animate-spin" />}
                             Lưu thay đổi
                         </Button>

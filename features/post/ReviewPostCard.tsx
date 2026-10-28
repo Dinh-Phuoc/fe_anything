@@ -175,7 +175,8 @@ function ReviewPostCard({ post, classNames }: Props) {
 
             <div className="px-3 pt-3 pb-0">
                 <Truncate
-                    lines={3}
+                    lines={1}
+                    className="whitespace-pre-line"
                     moreLabel={<span className="font-semibold">Xem thêm</span>}
                     lessLabel={<span className="font-semibold">...Thu gọn</span>}
                 >

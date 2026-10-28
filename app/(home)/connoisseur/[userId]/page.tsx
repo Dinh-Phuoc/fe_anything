@@ -184,7 +184,7 @@ export default function UserProfilePage({ params }: UserProfilePageProps) {
                     </div>
 
                     {/* Follow Button */}
-                    {!!currentUser && !isOwnProfile && (
+                    {!!currentUser && !isOwnProfile ? (
                         <Button
                             onClick={handleFollowToggle}
                             variant={fetchUserProfile?.isFollowing ? 'outline' : 'default'}
@@ -193,14 +193,18 @@ export default function UserProfilePage({ params }: UserProfilePageProps) {
                         >
                             {fetchUserProfile?.isFollowing ? 'Đang theo dõi' : 'Theo dõi'}
                         </Button>
+                    ) : (
+                        <Button
+                            onClick={() => setEditProfileDialogOpen(true)}
+                            variant={'outline'}
+                            className="w-full max-w-xs mt-2"
+                        >
+                            Chỉnh sửa hồ sơ
+                        </Button>
                     )}
                 </div>
             ) : (
-                <ProfileSkeleton
-                    isOwnProfile={isOwnProfile}
-                    showFollowButton={!!currentUser && !isOwnProfile}
-                    showLogoutButton={isMobile}
-                />
+                <ProfileSkeleton showFollowButton={!!currentUser && !isOwnProfile} />
             )}
 
             {/* Tabs */}
