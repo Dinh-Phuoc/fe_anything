@@ -2,17 +2,27 @@ import { Home, MessageCircle, Plus } from 'lucide-react'
 import { Tabs, TabsList, TabsTrigger } from '../../components/ui/tabs'
 import { mobileLayout, mobileLayoutTabsList, tabTrigger } from '@/features/home/style'
 import useProfileStore from '@/stores/useProfileStore'
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import ProfileAvatar from '../auth/components/ProfileAvatar'
 import { usePathname, useRouter } from 'next/navigation'
 import { SiteHeader } from './SiteHeader'
 import { NotificationBell } from '../notifications/NotificationBell'
+import { useGetProfile } from '@/lib/api/users/usersQuery'
+import { Skeleton } from '@/components/ui/skeleton'
 
 export default function MobileLayout({ children }: { children: React.ReactNode }) {
-    const profile = useProfileStore((state) => state.profile)
+    const { data: profile, isLoading: profileLoading } = useGetProfile()
+
+    const setProfile = useProfileStore((state) => state.setProfile)
     const router = useRouter()
     const pathname = usePathname()
     const isHome = pathname === '/'
+
+    useEffect(() => {
+        if (profile) {
+            setProfile(profile.data)
+        }
+    }, [profile, setProfile])
 
     const MobileLayoutTabs = useMemo(() => {
         return [
@@ -40,21 +50,30 @@ export default function MobileLayout({ children }: { children: React.ReactNode }
                 ),
             },
             {
-                value: `/connoisseur/${profile?.id}`,
+                value: profile ? `/connoisseur/${profile.data.id}` : 'loading',
                 icon: (
-                    <ProfileAvatar
-                        avatarUrl={profile?.avatarUrl}
-                        userName={profile?.userName}
-                        onlyAvatar={true}
-                    />
+                    <>
+                        {profileLoading ? (
+                            <Skeleton className="size-8 rounded-full" />
+                        ) : (
+                            <ProfileAvatar
+                                avatarUrl={profile?.data.avatarUrl}
+                                userName={profile?.data.userName}
+                                onlyAvatar={true}
+                            />
+                        )}
+                    </>
                 ),
             },
         ]
-    }, [profile])
+    }, [profile, profileLoading])
 
     const handleChangeTab = (event) => {
+        if (!event || event === 'loading') return
+
         router.push(event)
     }
+
     return (
         <Tabs className={mobileLayout} value={pathname} onValueChange={handleChangeTab}>
             {isHome && <SiteHeader />}

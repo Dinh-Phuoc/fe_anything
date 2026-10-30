@@ -44,25 +44,43 @@ const handleUpload = async (
     files: File[] | File,
     cb: (files: File[] | File) => Promise<UploadResponse<UploadResult[] | UploadResult>>,
 ): Promise<UploadResponse<UploadResult[] | UploadResult>> => {
+    // Nén ảnh nếu quá lớn
+    const compressedFile =
+        files instanceof File
+            ? [await compressImage(files)]
+            : await Promise.all(files.map(async (file) => compressImage(file)))
+
+    // Kiểm tra nếu ảnh vẫn quá lớn
+    const oversized = compressedFile.filter((f) => f.size > MAX_IMAGE_SIZE)
+
+    if (oversized.length > 0) {
+        throw createPayloadTooLargeError(oversized)
+    }
+
+    // Tính hash của ảnh
     const filesWithHash =
         files instanceof File
-            ? [{ file: files, hashImage: await computeFileHash(files) }]
+            ? [{ file: compressedFile[0], hashImage: await computeFileHash(compressedFile[0]) }]
             : await Promise.all(
-                  files.map(async (file) => ({
-                      file,
+                  compressedFile.map(async (file) => ({
+                      file: file,
                       hashImage: await computeFileHash(file),
                   })),
               )
 
+    // Lấy hash của ảnh
     const hashImages = filesWithHash.map(({ hashImage }) => hashImage)
 
+    // Kiểm tra nếu ảnh đã tồn tại
     const checkFileExists = await uploadApi.checkFileExists({ hashImages })
 
+    // Lấy hash của ảnh đã tồn tại
     const existingHashes =
         checkFileExists.data.length === 0
             ? null
             : new Set(checkFileExists.data.map((item) => item.hashImage))
 
+    // Lấy ảnh cần upload
     const fileNeedUpload =
         existingHashes === null
             ? filesWithHash.map(({ file }) => file)
@@ -70,6 +88,7 @@ const handleUpload = async (
                   .filter(({ hashImage }) => !existingHashes.has(hashImage))
                   .map(({ file }) => file)
 
+    // Nếu không có ảnh cần upload, trả về ảnh đã tồn tại
     if (fileNeedUpload.length === 0) {
         return files instanceof File
             ? {
@@ -79,24 +98,16 @@ const handleUpload = async (
             : checkFileExists
     }
 
-    const compressedFile = await Promise.all(
-        fileNeedUpload.map(async (file) => compressImage(file)),
-    )
-
-    const oversized = compressedFile.filter((f) => f.size > MAX_IMAGE_SIZE)
-    if (oversized.length > 0) {
-        throw createPayloadTooLargeError(oversized)
-    }
-
+    // Upload ảnh
     if (files instanceof File) {
-        const response = (await cb(compressedFile[0])) as UploadResponse<UploadResult>
+        const response = (await cb(fileNeedUpload[0])) as UploadResponse<UploadResult>
         return {
             ...response,
             data: response.data,
         }
     }
 
-    const response = (await cb(compressedFile)) as UploadResponse<UploadResult[]>
+    const response = (await cb(fileNeedUpload)) as UploadResponse<UploadResult[]>
 
     return {
         ...response,

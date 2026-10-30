@@ -11,6 +11,13 @@ export const useGetCsrfToken = () => {
     })
 }
 
+export const useHelloRateAnything = () => {
+    return useQuery({
+        queryKey: [AuthQueryKey.HELLO_RATEANYTHING],
+        queryFn: () => authApi.helloRateAnything(),
+    })
+}
+
 export const useLogin = () => {
     return useMutation<WriteResponse, ApiErrorResponse, LoginRequest>({
         mutationKey: [AuthQueryKey.LOGIN],

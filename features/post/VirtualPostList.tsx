@@ -59,7 +59,7 @@ export function VirtualPostList({
             <div
                 className="relative w-full"
                 style={{
-                    height: `${virtualizer.getTotalSize()}px`,
+                    height: `${virtualizer.getTotalSize() + 70}px`,
                 }}
             >
                 {virtualItems.map((virtualItem) => {

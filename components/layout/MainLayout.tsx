@@ -4,14 +4,20 @@ import MobileLayout from '@/features/home/MobileLayout'
 import { SiteHeader } from '@/features/home/SiteHeader'
 import { RateChat } from '@/features/rate-chat/pages/RateChat'
 import { StartRateFlow } from '@/features/start-rate/StartRateFlow'
-import useProfileStore from '@/stores/useProfileStore'
 import { cn } from 'cn'
 import { useMediaQuery } from 'react-responsive'
 
 export default function MainLayout({ children }: { children: React.ReactNode }) {
-    const profile = useProfileStore((state) => state.profile)
     const isMobile = useMediaQuery({ maxWidth: 767 })
     const isTablet = useMediaQuery({ minWidth: 768, maxWidth: 1023 })
+
+    // if (profileLoading || !profile) {
+    //     return (
+    //         <div className="flex h-screen items-center justify-center">
+    //             <Logo />
+    //         </div>
+    //     )
+    // }
 
     return (
         <StartRateFlow>
@@ -30,11 +36,17 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
                                     : 'grid-cols-[1fr_minmax(0,400px)_1fr]',
                             )}
                         >
-                            {!isTablet && <div className="min-w-0">{profile && <LeftRail />}</div>}
+                            {!isTablet && (
+                                <div className="min-w-0">
+                                    <LeftRail />
+                                </div>
+                            )}
 
                             <main className="min-w-0 w-full">{children}</main>
 
-                            <aside className="min-w-0">{profile && <RateChat />}</aside>
+                            <aside className="min-w-0">
+                                <RateChat />
+                            </aside>
                         </div>
                     </div>
                 </div>

@@ -11,6 +11,10 @@ export class AuthApi extends BaseApi {
         return (await this.get(`/csrf-token`)) as void
     }
 
+    async helloRateAnything(): Promise<string> {
+        return (await this.get(`/hello-rateanything`)) as string
+    }
+
     async refreshToken(): Promise<void> {
         return this.post(`/refresh-token`)
     }

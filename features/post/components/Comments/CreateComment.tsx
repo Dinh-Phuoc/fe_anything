@@ -167,7 +167,7 @@ export const CreateComment = forwardRef<CreateCommentRef, CreateCommentProps>(
             <div className={cn('border-t p-4 sticky bottom-0 bg-white', className)}>
                 {/* Reply header */}
                 {isReplyMode && replyState && (
-                    <div className="flex items-center justify-between mb-2 px-1">
+                    <div className="flex items-center justify-between mb-2 ml-8 px-1">
                         <p className="text-sm text-gray-600">
                             Trả lời{' '}
                             <span className="font-medium">
@@ -206,7 +206,7 @@ export const CreateComment = forwardRef<CreateCommentRef, CreateCommentProps>(
                             />
 
                             <InputGroupAddon align="block-end" className="pb-0 justify-between">
-                                {!isReplyMode && (
+                                {!isReplyMode ? (
                                     <Rating
                                         rating={
                                             watch(
@@ -221,6 +221,8 @@ export const CreateComment = forwardRef<CreateCommentRef, CreateCommentProps>(
                                         }
                                         editable
                                     />
+                                ) : (
+                                    <div />
                                 )}
                                 <RoundedButton size="sm" type="submit" disabled={isSubmitDisabled}>
                                     <SendIcon />

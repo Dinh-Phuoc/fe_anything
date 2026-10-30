@@ -44,6 +44,8 @@ import { useGetTourSettings } from '@/lib/api/user-settings/userSettingsQuery'
 import { cn } from '@/lib/utils'
 import { IoChevronBackOutline } from 'react-icons/io5'
 import { useRouter } from 'next/navigation'
+import { useQueryClient } from '@tanstack/react-query'
+import { PostQueryKey } from '@/lib/api/post/postQueryKey'
 
 const createPostSchema = z
     .object({
@@ -96,6 +98,7 @@ export default function CreatePostDialog({
     const [selectedFiles, setSelectedFiles] = useState<FileWithPreview[]>([])
     const [linkDialogOpen, setLinkDialogOpen] = useState(false)
     const fileInputRef = useRef<HTMLInputElement>(null)
+    const queryClient = useQueryClient()
     const tour = useTour()
     const router = useRouter()
     // Fetch tour settings to check if user has completed the tour
@@ -149,7 +152,7 @@ export default function CreatePostDialog({
 
     const createPostMutation = useCreatePost()
 
-    const isPending = createPostMutation.isPending
+    const isPending = createPostMutation.isPending || uploadMultiple.isPending
 
     const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const files = Array.from(e.target.files ?? [])
@@ -219,6 +222,7 @@ export default function CreatePostDialog({
                     })
                     handleReset()
                     onOpenChange?.(false)
+                    queryClient.refetchQueries({ queryKey: [PostQueryKey.GET_POSTS] })
                 })
                 .catch((error: unknown) => {
                     const errorResponse = error as ApiErrorResponse

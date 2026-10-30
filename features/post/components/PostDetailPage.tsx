@@ -17,7 +17,7 @@ interface ReplyState {
     parentComment: PostComment
 }
 
-export default function PostDetailPage({ isDialog = true }: { isDialog?: boolean }) {
+export default function PostDetailPage() {
     const { postId } = useParams()
     const [open, setOpen] = useState(true)
     const [replyState, setReplyState] = useState<ReplyState | null>(null)
@@ -60,7 +60,7 @@ export default function PostDetailPage({ isDialog = true }: { isDialog?: boolean
         }, 50)
     }
 
-    if (isMobile) {
+    if (isMobile && isInternalRouter) {
         return (
             <Drawer open={open} onOpenChange={handleClose}>
                 <DrawerContent className="h-[100dvh]">

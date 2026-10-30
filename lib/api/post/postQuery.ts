@@ -51,14 +51,16 @@ interface UseInfiniteQueryOpts {
 }
 
 export const useGetPostsInfinite = (clientQuery: ClientQuery, options?: UseInfiniteQueryOpts) => {
+    const queryStr = queryString.stringify(clientQuery)
+
     return useInfiniteQuery<
         CursorPaginatedResponse<Post>,
         ApiErrorResponse,
         InfiniteData<CursorPaginatedResponse<Post>, string | null>,
-        [PostQueryKey.GET_POSTS, ClientQuery],
+        [PostQueryKey.GET_POSTS, string],
         string | null
     >({
-        queryKey: [PostQueryKey.GET_POSTS, clientQuery],
+        queryKey: [PostQueryKey.GET_POSTS, queryStr],
         initialPageParam: null,
         queryFn: ({ pageParam }) =>
             postApi.getPosts({
@@ -68,6 +70,7 @@ export const useGetPostsInfinite = (clientQuery: ClientQuery, options?: UseInfin
         getNextPageParam: (lastPage) =>
             lastPage.cursorPagination.hasNext ? lastPage.cursorPagination.nextCursor : undefined,
         staleTime: Infinity,
+        enabled: Object.keys(clientQuery).length > 0,
         ...options,
     })
 }

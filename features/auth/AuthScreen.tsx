@@ -1,5 +1,5 @@
 'use client'
-import { Home, UserRoundCheck, UserRoundPlus } from 'lucide-react'
+import { UserRoundCheck, UserRoundPlus } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Swiper, SwiperSlide } from 'swiper/react'
 import type { Swiper as SwiperInstance } from 'swiper'
@@ -20,13 +20,10 @@ import {
     authStorySlide,
     authStorySwiper,
     authStoryTitle,
-    homeButton,
 } from './style/authscreen.style'
 
 import 'swiper/css'
-import { useRouter } from 'next/navigation'
 import { Tabs, TabsTrigger, TabsList } from '@/components/ui/tabs'
-import Logo from '@/components/Logo'
 import { useLogin, useRegister } from '@/lib/api/auth/authQuery'
 import { SignInInput, SignUpInput } from './authValidator'
 import { toast } from '@/components/ui/toast'
@@ -34,6 +31,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { UsersQueryKey } from '@/lib/api/users/usersQueryKey'
 import { useLoginSuccess } from './hooks/useLoginSuccess'
 import { useMediaQuery } from 'react-responsive'
+import Logo from '@/components/Logo'
 
 export enum Mode {
     SIGN_IN = 'sign-in',
@@ -62,7 +60,6 @@ export default function AuthScreen() {
     const queryClient = useQueryClient()
     const isMobile = useMediaQuery({ maxWidth: 767 })
 
-    const router = useRouter()
     const changeMode = (nextMode: Mode) => {
         const index = nextMode === Mode.SIGN_IN ? 0 : 1
         setMode(nextMode)
@@ -105,19 +102,19 @@ export default function AuthScreen() {
 
     return (
         <div className="flex flex-col items-center justify-center md:px-10 md:pb-10 mt-10">
-            <Logo className="mb-6" />
+            <Logo className="mb-6" isLink={false} />
             <main className={authMain}>
                 <section className={authShell}>
                     {!isMobile && (
                         <aside className={authAside}>
-                            <Button
+                            {/* <Button
                                 variant="ghost"
                                 onClick={() => router.push('/')}
                                 className={homeButton}
                             >
                                 <Home className="size-6" />
                                 <span className="text-sm">Trang chủ</span>
-                            </Button>
+                            </Button> */}
                             <nav aria-label="Chọn chế độ" className={authModeNav}>
                                 {tabModes.map((item) => (
                                     <Button

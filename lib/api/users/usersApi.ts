@@ -19,7 +19,7 @@ export class UsersApi extends BaseApi {
         return (await this.get(
             `/profile`,
             { params },
-            { requireAuth: false },
+            { requireAuth: true },
         )) as ReadResponse<UserProfile>
     }
 

@@ -12,15 +12,19 @@ interface MainContentProps {
     queryOptions?: ClientQueryProps
     onlyList?: boolean
     emptyCustom?: React.ReactNode
+    enableQuery?: boolean
 }
 export default function NewsFeed({
     queryOptions = {},
     onlyList = false,
     emptyCustom,
+    enableQuery = true,
 }: MainContentProps) {
     const { clientQuery } = useClientQuery(queryOptions)
-    const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
-        useGetPostsInfinite(clientQuery)
+    const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } = useGetPostsInfinite(
+        clientQuery,
+        { enabled: enableQuery },
+    )
 
     const posts = data?.pages.flatMap((page) => page.data) ?? []
 

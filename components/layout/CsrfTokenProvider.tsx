@@ -8,7 +8,7 @@ import Logo from '../Logo'
 
 export default function CsrfTokenProvider({ children }: { children: React.ReactNode }) {
     const { isLoading: csrfLoading } = useGetCsrfToken()
-    const { data: profile, error, isFetched: profileFetched } = useGetProfile()
+    const { data: profile, error, isLoading: isLoadingProfile } = useGetProfile()
     const setProfile = useProfileStore((state) => state.setProfile)
 
     useEffect(() => {
@@ -24,7 +24,7 @@ export default function CsrfTokenProvider({ children }: { children: React.ReactN
         }
     }, [profile, error, setProfile])
 
-    if (csrfLoading || !profileFetched) {
+    if (csrfLoading || isLoadingProfile) {
         return (
             <div className="flex h-screen items-center justify-center">
                 <Logo />

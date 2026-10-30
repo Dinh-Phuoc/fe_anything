@@ -6,14 +6,15 @@ import Image from 'next/image'
 interface LogoProps {
     isMinimal?: boolean
     className?: string
+    isLink?: boolean
 }
 
-export default function Logo({ isMinimal = true, className = '' }: LogoProps) {
+export default function Logo({ isMinimal = true, className = '', isLink = true }: LogoProps) {
     const router = useRouter()
 
     return (
         <Button
-            onClick={() => router.push('/')}
+            onClick={() => isLink && router.push('/')}
             className={`cursor-pointer hover:bg-transparent ${className}`}
             variant="ghost"
         >

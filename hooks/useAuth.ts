@@ -6,6 +6,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { UsersQueryKey } from '@/lib/api/users/usersQueryKey'
 import { AuthQueryKey } from '@/lib/api/auth/authQueryKey'
 import { userSettingsQueryKeys } from '@/lib/api/user-settings/userSettingsQuery'
+import { PostQueryKey } from '@/lib/api/post/postQueryKey'
 export const useAuth = () => {
     const { mutate: logout } = useLogout()
     const setProfile = useProfileStore((state) => state.setProfile)
@@ -38,6 +39,9 @@ export const useAuth = () => {
 
                 // Refetch CSRF token để token cũ được thay bằng token mới từ BE
                 queryClient.invalidateQueries({ queryKey: [AuthQueryKey.CSRF_TOKEN] })
+
+                // Xóa cachhe post
+                queryClient.removeQueries({ queryKey: [PostQueryKey.GET_POSTS] })
 
                 onSuccess?.()
                 router.push('/auth')

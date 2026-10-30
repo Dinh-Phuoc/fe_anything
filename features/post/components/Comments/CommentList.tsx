@@ -17,7 +17,7 @@ interface CommentListProps {
 }
 
 function CommentList({ postId, onReplyToComment, scrollContainerRef }: CommentListProps) {
-    const { clientQuery } = useClientQuery({ pageSize: 10 })
+    const { clientQuery } = useClientQuery({ pageSize: 50 })
 
     const { data, isLoading, hasNextPage, isFetchingNextPage, fetchNextPage } =
         useGetCommentsByPostId({ postId, clientQuery }, { enabled: !!postId && !!clientQuery })
@@ -59,7 +59,10 @@ function CommentList({ postId, onReplyToComment, scrollContainerRef }: CommentLi
 
     return (
         <div className="relative w-full px-3">
-            <div className="relative w-full" style={{ height: `${virtualizer.getTotalSize()}px` }}>
+            <div
+                className="relative w-full pb-35"
+                style={{ height: `${virtualizer.getTotalSize()}px` }}
+            >
                 {virtualItems.map((virtualItem) => {
                     const isLoaderRow = virtualItem.index >= comments.length
                     const comment = comments[virtualItem.index]
