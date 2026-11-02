@@ -7,6 +7,7 @@ import { Toaster } from '@/components/ui/toast'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import TourProviderWrapper from '@/components/providers/TourProviderWrapper'
 import { NotificationProvider } from '@/components/providers/NotificationProvider'
+import { Metadata, Viewport } from 'next'
 
 const geist = Geist({ subsets: ['latin'], variable: '--font-sans' })
 
@@ -14,6 +15,26 @@ const fontMono = Geist_Mono({
     subsets: ['latin'],
     variable: '--font-mono',
 })
+
+export const metadata: Metadata = {
+    title: 'RateAnything',
+    applicationName: 'RateAnything',
+    appleWebApp: {
+        capable: true,
+        title: 'RateAnything',
+        statusBarStyle: 'default',
+    },
+    icons: {
+        icon: '/icons/minilogo.png',
+        apple: '/icons/minilogo.png',
+    },
+}
+
+export const viewport: Viewport = {
+    themeColor: '#000000',
+    width: 'device-width',
+    initialScale: 1,
+}
 
 export default function RootLayout({
     children,
