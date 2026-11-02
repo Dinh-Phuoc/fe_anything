@@ -64,27 +64,30 @@ import { cn } from '@/lib/utils'
 import { useRouter } from 'next/navigation'
 import { StartRateStep } from '@/interfaces/tourContext'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useSetCacheMessage } from '../hooks/useSetCacheMessage'
 
-interface ChatMessageDisplay {
+export interface ChatMessageDisplay {
     id: string
     role: ChatMessageRole
     text: string
     isStreaming?: boolean
 }
 
-const MAX_MESSAGES_PER_CONVERSATION = 10
+const MAX_MESSAGES_PER_CONVERSATION = 50
 
 interface RateChatProps {
     isMobile?: boolean
 }
+
 export function RateChat({ isMobile = false }: RateChatProps) {
     const router = useRouter()
+    const { setCacheMessage } = useSetCacheMessage()
     // 1. Conversation đang chọn — đồng bộ với localStorage (xem useConversationStorage)
     const { conversationId: selectedConversationId, setConversationId: setSelectedConversationId } =
         useConversationStorage()
 
     // 2. Lưu previousResponseId để gửi kèm cho BE trong các turn tiếp theo
-    const [previousResponseId, setPreviousResponseId] = useState<string | null>(null)
+    // const [previousResponseId, setPreviousResponseId] = useState<string | null>(null)
 
     // 3. Messages đang hiển thị — kết hợp history (từ BE) + message đang stream
     const [streamedMessages, setStreamedMessages] = useState<ChatMessageDisplay[]>([])
@@ -112,21 +115,14 @@ export function RateChat({ isMobile = false }: RateChatProps) {
         currentPage: 1,
     })
 
-    const { clientQuery } = useClientQuery({
+    const { clientQuery: messagesClientQuery } = useClientQuery({
         query: { conversationId: selectedConversationId },
         pageSize: 30,
     })
 
-    const {
-        data: messagesPages,
-        isLoading: isMessagesLoading,
-        fetchNextPage: fetchNextMessagesPage,
-        hasNextPage: hasNextMessagesPage,
-        isFetchingNextPage: isFetchingNextMessagesPage,
-        refetch: refetchMessages,
-    } = useGetMessages({
-        clientQuery,
-        enabled: !!selectedConversationId && clientQuery.query !== '',
+    const { data: messagesPages, isLoading: isMessagesLoading } = useGetMessages({
+        clientQuery: messagesClientQuery,
+        enabled: !!selectedConversationId && messagesClientQuery.query !== '',
     })
 
     // Map messages từ BE (mới nhất trước) → sắp xếp hiển thị tăng dần theo createdAt
@@ -154,44 +150,29 @@ export function RateChat({ isMobile = false }: RateChatProps) {
     // Reset stream state khi đổi conversation
     useEffect(() => {
         setStreamedMessages([])
-        setPreviousResponseId(null)
+        // setPreviousResponseId(null)
         setPendingToolCalls([])
         setIsMessageLimitReached(false)
     }, [selectedConversationId])
 
     // ===== SSE stream =====
     const { send: sendStream, status: streamStatus } = useSseChat({
-        onText: (chunk) => {
-            setStreamedMessages((prev) => {
-                // Append text vào message assistant cuối cùng (nếu đã có)
-                if (prev.length > 0 && prev[prev.length - 1].role === ChatMessageRole.Assistant) {
-                    const updated = [...prev]
-                    const lastIndex = updated.length - 1
-                    updated[lastIndex] = {
-                        ...updated[lastIndex],
-                        text: updated[lastIndex].text + chunk,
-                        isStreaming: true,
-                    }
-                    return updated
-                }
-                // Nếu chưa có, tạo message assistant mới
-                return [
-                    ...prev,
-                    {
-                        id: `streaming-${Date.now()}`,
-                        role: ChatMessageRole.Assistant,
-                        text: chunk,
-                        isStreaming: true,
-                    },
-                ]
-            })
+        onText: async (chunk) => {
+            const assistantMessage: ChatMessageDisplay = {
+                id: `streaming-${Date.now()}`,
+                role: ChatMessageRole.Assistant,
+                text: chunk,
+                isStreaming: true,
+            }
+
+            await setCacheMessage(assistantMessage, messagesClientQuery)
         },
         onToolCalls: (calls) => {
             setPendingToolCalls(calls)
         },
-        onDone: async (responseId) => {
+        onDone: async () => {
             setPendingToolCalls([])
-            setPreviousResponseId(responseId)
+            // setPreviousResponseId(responseId)
 
             const conversationsResult = await refetchConversations()
             const latestList = conversationsResult.data?.data ?? []
@@ -206,9 +187,6 @@ export function RateChat({ isMobile = false }: RateChatProps) {
                 // History query mới sẽ thay thế stream sau khi load.
                 return
             }
-
-            // Conversation đã tồn tại
-            await refetchMessages()
 
             setStreamedMessages([])
         },
@@ -259,19 +237,20 @@ export function RateChat({ isMobile = false }: RateChatProps) {
     const showTypingIndicator = isStreaming && !hasAssistantText && pendingToolCalls.length === 0
 
     // ===== Handlers =====
-    const handleSend = (text: string) => {
+    const handleSend = async (text: string) => {
         // Append user message ngay để UX phản hồi tức thì
         const userMessage: ChatMessageDisplay = {
             id: `user-${Date.now()}`,
             role: ChatMessageRole.User,
             text,
         }
-        setStreamedMessages((prev) => [...prev, userMessage])
+        await setCacheMessage(userMessage, messagesClientQuery)
+        // setStreamedMessages((prev) => [...prev, userMessage])
         setPendingToolCalls([])
 
         // Gọi SSE stream — nếu chưa có conversation, BE tự tạo mới.
         sendStream({
-            previousResponseId,
+            // previousResponseId,
             conversationId: selectedConversationId,
             message: text,
             isRetry: false,
@@ -280,7 +259,7 @@ export function RateChat({ isMobile = false }: RateChatProps) {
 
     const handleRetry = (messageText: string) => {
         sendStream({
-            previousResponseId,
+            // previousResponseId,
             conversationId: selectedConversationId,
             message: messageText,
             isRetry: true,

@@ -32,7 +32,7 @@ import { llmApi } from '@/lib/api/llm/llmApi'
 export type SseStatus = 'idle' | 'streaming' | 'error'
 
 interface UseSseChatArgs {
-    onText?: (chunk: string) => void
+    onText?: (chunk: string) => Promise<void>
     onToolCalls?: (calls: Array<{ callId: string; functionName: string }>) => void
     onDone?: (responseId: string) => void
     onError?: (message: string) => void

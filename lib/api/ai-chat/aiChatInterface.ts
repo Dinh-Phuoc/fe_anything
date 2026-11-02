@@ -60,7 +60,7 @@ export interface CreateAiConversationPayload {
 
 /** Payload gửi message stream (BE: ChatRequestDto) */
 export interface ChatStreamPayload {
-    previousResponseId: string | null
+    previousResponseId?: string | null
     conversationId?: string | null
     message: string
     isRetry?: boolean
