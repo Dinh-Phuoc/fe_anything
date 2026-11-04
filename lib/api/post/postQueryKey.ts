@@ -15,6 +15,7 @@ export enum PostQueryKey {
 
 // postQueryKeys.ts
 export const postQueryKeys = {
+    getPosts: (query?: string) => formatQueryKey([PostQueryKey.GET_POSTS, query]),
     commentsByPostId: (postId: string, query?: string) =>
         formatQueryKey([PostQueryKey.GET_COMMENTS_BY_POST_ID, postId, query]),
     repliesByParentCommentId: (parentCommentId: string, query?: string) =>

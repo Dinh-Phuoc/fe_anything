@@ -20,6 +20,7 @@ import { PostViewTracker } from '@/components/PostViewTracker'
 import useProfileStore from '@/stores/useProfileStore'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { Spinner } from '@/components/ui/spinner'
 
 type Props = {
     post: Post
@@ -128,6 +129,28 @@ function ReviewPostCard({ post, classNames }: Props) {
         //     return
         // }
         router.push(`/connoisseur/${post.author.id}/${post.id}?type=internal`)
+    }
+
+    if (clientPost.id && clientPost.id.startsWith('temp-')) {
+        return (
+            <div
+                className={cn(
+                    'border-sand mb-2 flex items-center justify-between sm:rounded-2xl sm:border bg-card p-4',
+                    classNames,
+                )}
+            >
+                <ProfileAvatar
+                    avatarUrl={clientPost.author?.avatarUrl}
+                    userName={
+                        <span className="text-md font-bold">{clientPost.author.userName}</span>
+                    }
+                />
+                <div className="flex items-center justify-center">
+                    <p className="text-center text-sm text-muted-foreground">Tạo bài đánh giá...</p>
+                    <Spinner className="size-4 mx-auto" />
+                </div>
+            </div>
+        )
     }
 
     return (

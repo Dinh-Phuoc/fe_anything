@@ -2,27 +2,24 @@ import { Home, MessageCircle, Plus } from 'lucide-react'
 import { Tabs, TabsList, TabsTrigger } from '../../components/ui/tabs'
 import { mobileLayout, mobileLayoutTabsList, tabTrigger } from '@/features/home/style'
 import useProfileStore from '@/stores/useProfileStore'
-import { useEffect, useMemo } from 'react'
+import { useMemo } from 'react'
 import ProfileAvatar from '../auth/components/ProfileAvatar'
 import { usePathname, useRouter } from 'next/navigation'
 import { SiteHeader } from './SiteHeader'
 import { NotificationBell } from '../notifications/NotificationBell'
-import { useGetProfile } from '@/lib/api/users/usersQuery'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useShallow } from 'zustand/react/shallow'
 
 export default function MobileLayout({ children }: { children: React.ReactNode }) {
-    const { data: profile, isLoading: profileLoading } = useGetProfile()
-
-    const setProfile = useProfileStore((state) => state.setProfile)
+    const { profile, profileLoading } = useProfileStore(
+        useShallow((state) => ({
+            profile: state.profile,
+            profileLoading: state.profileLoading,
+        })),
+    )
     const router = useRouter()
     const pathname = usePathname()
     const isHome = pathname === '/'
-
-    useEffect(() => {
-        if (profile) {
-            setProfile(profile.data)
-        }
-    }, [profile, setProfile])
 
     const MobileLayoutTabs = useMemo(() => {
         return [
@@ -50,15 +47,15 @@ export default function MobileLayout({ children }: { children: React.ReactNode }
                 ),
             },
             {
-                value: profile ? `/connoisseur/${profile.data.id}` : 'loading',
+                value: profile ? `/connoisseur/${profile.id}` : 'loading',
                 icon: (
                     <>
                         {profileLoading ? (
                             <Skeleton className="size-8 rounded-full" />
                         ) : (
                             <ProfileAvatar
-                                avatarUrl={profile?.data.avatarUrl}
-                                userName={profile?.data.userName}
+                                avatarUrl={profile?.avatarUrl}
+                                userName={profile?.userName}
                                 onlyAvatar={true}
                             />
                         )}

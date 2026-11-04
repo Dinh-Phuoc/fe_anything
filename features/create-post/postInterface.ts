@@ -13,6 +13,7 @@ export interface Post {
     createdAt: Date
     links: LinkInterface[]
     images: UploadResult[]
+    status: string
 }
 
 export enum ReactionType {

@@ -51,7 +51,7 @@ export interface ApiErrorResponse extends AxiosError<ErrorResponse> {}
 
 export type UseMutationOpts<TRequest = unknown> = Omit<
     UseMutationOptions<WriteResponse, ApiErrorResponse, TRequest>,
-    'mutationKey' | 'mutationFn'
+    'mutationKey' | 'mutationFn' | 'onMutate' | 'onSuccess' | 'onError'
 >
 
 export type UseQueryOpts<T> = Omit<

@@ -28,7 +28,7 @@ import {
 } from './postInterface'
 
 import { type FileWithPreview } from '@/hooks/use-file-upload'
-import { useCreatePost } from '@/lib/api/post/postQuery'
+import { CreatePostPayload, useCreatePost } from '@/lib/api/post/postQuery'
 import { Card, CardContent } from '@/components/ui/card'
 import { Tooltip } from '@/components/ui/tooltip'
 import { Field, FieldGroup } from '@/components/ui/field'
@@ -36,7 +36,6 @@ import { SelectedImagesPreview } from './components/SelectedImagesPreview'
 import { LinkPreview } from './components/LinkPreview'
 import { CreatePostStep, TourName } from '@/interfaces/tourContext'
 import { useTour } from '@/components/ui/tour'
-import { CreatePostRequest } from '@/lib/api/post/postInterface'
 import { useUploadMultiple } from '@/lib/api/uploads/uploadQuery'
 import { ApiErrorResponse } from '@/interfaces/responseInterfaces'
 import { Switch } from '@/components/ui/switch'
@@ -201,16 +200,17 @@ export default function CreatePostDialog({
 
     const onSubmit = async (data: CreatePostForm) => {
         try {
-            const files = selectedFiles
-                .map((item) => item.file)
-                .filter((file): file is File => file instanceof File)
-            const images = files.length > 0 ? (await uploadMultiple.mutateAsync(files)).data : []
+            if (!isDialog) {
+                router.back()
+            } else {
+                onOpenChange?.(false)
+            }
 
-            const payload: CreatePostRequest = {
+            const payload: CreatePostPayload = {
                 content: data.content.trim(),
-                rating: data.rating,
+                rating: data.rating ?? undefined,
                 links: links.length > 0 ? links : undefined,
-                images: images.length > 0 ? images : undefined,
+                selectedFiles,
             }
 
             await createPostMutation
@@ -221,7 +221,6 @@ export default function CreatePostDialog({
                         type: 'success',
                     })
                     handleReset()
-                    onOpenChange?.(false)
                     queryClient.refetchQueries({ queryKey: [PostQueryKey.GET_POSTS] })
                 })
                 .catch((error: unknown) => {

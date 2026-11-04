@@ -10,8 +10,11 @@ export default function CsrfTokenProvider({ children }: { children: React.ReactN
     const { isLoading: csrfLoading } = useGetCsrfToken()
     const { data: profile, error, isLoading: isLoadingProfile } = useGetProfile()
     const setProfile = useProfileStore((state) => state.setProfile)
+    const setProfileLoading = useProfileStore((state) => state.setProfileLoading)
 
     useEffect(() => {
+        setProfileLoading(isLoadingProfile)
+
         // Lấy được profile -> lưu vào store
         if (profile) {
             setProfile(profile.data)
@@ -22,7 +25,7 @@ export default function CsrfTokenProvider({ children }: { children: React.ReactN
         if (error instanceof AxiosError && error.response?.status === 401) {
             setProfile(null)
         }
-    }, [profile, error, setProfile])
+    }, [profile, error, isLoadingProfile, setProfile, setProfileLoading])
 
     if (csrfLoading || isLoadingProfile) {
         return (

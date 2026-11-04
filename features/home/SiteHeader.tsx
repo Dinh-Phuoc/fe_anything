@@ -13,7 +13,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import ProfileAvatar from '../auth/components/ProfileAvatar'
-import { Fragment, useEffect, useState } from 'react'
+import { Fragment, useState } from 'react'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Spinner } from '@/components/ui/spinner'
 import { CircleUserRound, LogOut, MessageCircleQuestionMark } from 'lucide-react'
@@ -23,23 +23,18 @@ import { Tooltip } from '@/components/ui/tooltip'
 import { useMediaQuery } from 'react-responsive'
 import Link from 'next/link'
 import { useAuth } from '@/hooks/useAuth'
-import { useGetProfile } from '@/lib/api/users/usersQuery'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useShallow } from 'zustand/react/shallow'
 export function SiteHeader() {
     const [isLoggingOut, setIsLoggingOut] = useState(false)
     const { onLogout } = useAuth()
     const isMobile = useMediaQuery({ maxWidth: 767 })
-    const { data: profile, isLoading: profileLoading } = useGetProfile()
-
-    const setProfile = useProfileStore((state) => state.setProfile)
-
-    useEffect(() => {
-        // Lấy được profile -> lưu vào store
-        if (profile) {
-            setProfile(profile.data)
-            return
-        }
-    }, [profile, setProfile])
+    const { profile, profileLoading } = useProfileStore(
+        useShallow((state) => ({
+            profile: state.profile,
+            profileLoading: state.profileLoading,
+        })),
+    )
 
     return (
         <Fragment>
@@ -62,8 +57,8 @@ export function SiteHeader() {
                             ) : (
                                 <DropdownMenuTrigger>
                                     <ProfileAvatar
-                                        avatarUrl={profile.data.avatarUrl}
-                                        userName={profile.data.userName}
+                                        avatarUrl={profile?.avatarUrl}
+                                        userName={profile?.userName}
                                         onlyAvatar
                                         rootClassName="cursor-pointer"
                                     />
@@ -73,8 +68,8 @@ export function SiteHeader() {
                                 <DropdownMenuGroup>
                                     <DropdownMenuLabel>
                                         <ProfileAvatar
-                                            avatarUrl={profile?.data.avatarUrl}
-                                            userName={profile?.data.userName}
+                                            avatarUrl={profile?.avatarUrl}
+                                            userName={profile?.userName}
                                             extra={
                                                 <p className="text-sm truncate max-w-[100px]"></p>
                                             }
@@ -86,7 +81,7 @@ export function SiteHeader() {
                                     <DropdownMenuItem className="h-10 cursor-pointer">
                                         <Link
                                             className="flex items-center gap-2 w-[190px]"
-                                            href={`/connoisseur/${profile?.data.id}`}
+                                            href={`/connoisseur/${profile?.id}`}
                                         >
                                             <CircleUserRound />
                                             Trang cá nhân

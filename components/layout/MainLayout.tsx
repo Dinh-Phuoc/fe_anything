@@ -11,14 +11,6 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
     const isMobile = useMediaQuery({ maxWidth: 767 })
     const isTablet = useMediaQuery({ minWidth: 768, maxWidth: 1023 })
 
-    // if (profileLoading || !profile) {
-    //     return (
-    //         <div className="flex h-screen items-center justify-center">
-    //             <Logo />
-    //         </div>
-    //     )
-    // }
-
     return (
         <StartRateFlow>
             {isMobile ? (
