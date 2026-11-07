@@ -188,7 +188,7 @@ export function RateChat({ isMobile = false }: RateChatProps) {
                 return
             }
 
-            setStreamedMessages([])
+            // setStreamedMessages([])
         },
         onError: (message) => {
             // Check nếu là lỗi giới hạn tin nhắn
@@ -244,7 +244,13 @@ export function RateChat({ isMobile = false }: RateChatProps) {
             role: ChatMessageRole.User,
             text,
         }
+
         await setCacheMessage(userMessage, messagesClientQuery)
+        // if (streamedMessages.length > 0) {
+        // } else {
+        //     setStreamedMessages((prev) => [...prev, userMessage])
+        // }
+
         // setStreamedMessages((prev) => [...prev, userMessage])
         setPendingToolCalls([])
 

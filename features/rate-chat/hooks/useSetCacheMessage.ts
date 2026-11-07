@@ -24,7 +24,24 @@ export const useSetCacheMessage = () => {
             queryClient.setQueriesData<InfiniteData<AiMessageListResponse, string | null>>(
                 { queryKey: key },
                 (old) => {
-                    if (!old || old.pages.length === 0) return old
+                    if (!old || old.pages.length === 0) {
+                        return {
+                            pages: [
+                                {
+                                    data: [optimisticMessage],
+                                    statusCode: 200,
+                                    message: 'Success',
+                                    success: true,
+                                    cursorPagination: {
+                                        hasNextPage: false,
+                                        hasPreviousPage: false,
+                                    },
+                                },
+                            ],
+                            pageParams: [],
+                        }
+                    }
+
                     return {
                         ...old,
                         pages: old.pages.map((page) => ({
