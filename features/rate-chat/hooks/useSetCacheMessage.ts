@@ -33,6 +33,8 @@ export const useSetCacheMessage = () => {
                                     message: 'Success',
                                     success: true,
                                     cursorPagination: {
+                                        nextCursor: null,
+                                        hasNext: false,
                                         hasNextPage: false,
                                         hasPreviousPage: false,
                                     },
